@@ -1,0 +1,23 @@
+import { spawn } from 'node:child_process';
+import { setTimeout as sleep } from 'node:timers/promises';
+const base = process.argv[2];
+const EDGE='C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'; const PORT=9337;
+const b=spawn(EDGE,['--headless=new','--disable-gpu','--no-first-run',`--user-data-dir=${process.env.TEMP}\\edge-dbg`,`--remote-debugging-port=${PORT}`,'about:blank'],{stdio:'ignore'});
+async function w(){for(let i=0;i<80;i++){try{const r=await fetch(`http://127.0.0.1:${PORT}/json/version`);if(r.ok)return;}catch{}await sleep(200);}}
+await w();
+const t=await(await fetch(`http://127.0.0.1:${PORT}/json/new?about:blank`,{method:'PUT'})).json();
+const ws=new WebSocket(t.webSocketDebuggerUrl); await new Promise((r,j)=>{ws.onopen=r;ws.onerror=j;});
+let id=0;const p=new Map();ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id&&p.has(m.id)){const q=p.get(m.id);p.delete(m.id);m.error?q.reject(new Error(m.error.message)):q.resolve(m.result);}};
+const send=(method,params={})=>new Promise((res,rej)=>{const i=++id;p.set(i,{resolve:res,reject:rej});ws.send(JSON.stringify({id:i,method,params}));});
+await send('Page.enable');await send('Runtime.enable');
+const ev=async(x)=>{const r=await send('Runtime.evaluate',{expression:x,awaitPromise:true,returnByValue:true});return r.result?.value;};
+await send('Page.navigate',{url:base+'/'}); await sleep(1800);
+console.log('before', await ev(`(function(){var c=document.querySelector('[data-char-img]'),w=document.querySelector('[data-weapon]'),wp=document.getElementById('wipe');return {cls:c&&c.className,filter:c&&getComputedStyle(c).filter,wOpacity:w&&getComputedStyle(w).opacity,wipe:wp&&getComputedStyle(wp).transform}})()`));
+await ev(`document.querySelector('a[data-path-id="preservation"]').click(); true`);
+await sleep(80);
+console.log('t80', await ev(`(function(){var c=document.querySelector('[data-char-img]'),w=document.querySelector('[data-weapon]'),wp=document.getElementById('wipe');return {cls:c&&c.className,filter:c&&getComputedStyle(c).filter,wOpacity:w&&getComputedStyle(w).opacity,wipeT:wp&&getComputedStyle(wp).transform,wipeO:wp&&getComputedStyle(wp).opacity,anims:document.getAnimations().length}})()`));
+await sleep(200);
+console.log('t280', await ev(`(function(){var c=document.querySelector('[data-char-img]'),wp=document.getElementById('wipe');return {filter:c&&getComputedStyle(c).filter,wipeT:wp&&getComputedStyle(wp).transform,wipeO:wp&&getComputedStyle(wp).opacity}})()`));
+await sleep(200);
+console.log('t480', await ev(`(function(){var c=document.querySelector('[data-char-img]'),wp=document.getElementById('wipe'),w=document.querySelector('[data-weapon]');return {path:document.body.dataset.path,filter:c&&getComputedStyle(c).filter,wipeT:wp&&getComputedStyle(wp).transform,wipeO:wp&&getComputedStyle(wp).opacity,wOpacity:w&&getComputedStyle(w).opacity}})()`));
+ws.close(); b.kill(); process.exit(0);

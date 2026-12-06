@@ -1,0 +1,49 @@
+---
+import Base from '../../layouts/Base.astro';
+import InfoCard from '../../components/InfoCard.astro';
+import Tabs from '../../components/Tabs.astro';
+import { pathById } from '../../data/paths';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+}
+
+interface Props { project: CollectionEntry<'projects'> }
+
+const { project } = Astro.props;
+const path = pathById('preservation')!;
+const { Content } = await render(project);
+const fmt = (d: Date) => d.toISOString().slice(0, 10);
+const p = project.data;
+---
+
+<Base path={path} page="作品集" pageEn="PROJECTS" description={p.summary}>
+  <div class="panel">
+    <InfoCard path={path} title="作品集" titleEn="PROJECTS" infoLabel="PROJECT INFO" stars={4} wide>
+      <article class="article">
+        <nav class="crumbs">
+          <a href="/projects">作品集</a><span>/</span><span>{p.title}</span>
+        </nav>
+        <h2 class="article__title">{p.title}</h2>
+        <p class="article__meta">
+          {fmt(p.date)} · {p.status === 'ongoing' ? '进行中' : '已完成'}
+          {p.tags.map((t) => ` · #${t}`)}
+        </p>
+        <p class="article__links">
+          {p.repo && <a class="btn" href={p.repo} target="_blank" rel="noopener noreferrer">仓库</a>}
+          {p.link && <a class="btn" href={p.link} target="_blank" rel="noopener noreferrer">在线地址</a>}
+        </p>
+        <div class="prose"><Content /></div>
+        <p class="article__back"><a class="btn" href="/projects">← 返回列表</a></p>
+      </article>
+    </InfoCard>
+
+    <Tabs items={[
+      { label: '全部', key: 'all', href: '/projects' },
+      { label: '进行中', key: 'ongoing', href: '/projects' },
+      { label: '归档', key: 'archive', href: '/projects' },
+    ]} active="all" />
+  </div>
+</Base>

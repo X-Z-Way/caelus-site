@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import InfoCard from '../components/InfoCard.astro';
+import Tabs from '../components/Tabs.astro';
+import { pathById } from '../data/paths';
+import { COLLECTIONS, COLLECTION_LABELS, type CollectionGroup } from '../data/collections';
+import { getCollection } from 'astro:content';
+
+const path = pathById('elation')!;
+const moments = (await getCollection('moments')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const groups = Object.keys(COLLECTIONS) as CollectionGroup[];
+const fmt = (d: Date) => d.toISOString().slice(0, 10);
+---
+
+<Base path={path} page="兴趣" pageEn="MOMENTS" description="短动态、图集与收藏清单。">
+  <div class="panel">
+    <InfoCard path={path} title="兴趣" titleEn="MOMENTS" infoLabel="MOMENT INFO" stars={4}>
+      <section data-panel="feed">
+        <ul class="feed">
+          {moments.map((m) => (
+            <li class="feed__item">
+              <span class="feed__date">{fmt(m.data.date)}</span>
+              <p class="feed__text">{m.data.text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section data-panel="gallery" hidden>
+        <p class="muted">示例：把你的照片放进 public/gallery/，再在这里加 img。</p>
+        <div class="gallery">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div class={`gallery__cell gallery__cell--${(i % 3) + 1}`} aria-label={`示例图 ${i + 1}`}></div>
+          ))}
+        </div>
+      </section>
+
+      <section data-panel="list" hidden>
+        {groups.map((g) => (
+          <div class="block">
+            <h2 class="block__title">{COLLECTION_LABELS[g]}</h2>
+            <ul class="list">
+              {COLLECTIONS[g].map((it) => (
+                <li class="list__item">
+                  <span class="list__link list__link--static">
+                    <span class="list__title">{it.title}</span>
+                    <span class="list__meta">{it.year ?? ''}{it.note ? ` · ${it.note}` : ''}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </section>
+    </InfoCard>
+
+    <Tabs items={[{ label: '动态', key: 'feed' }, { label: '图集', key: 'gallery' }, { label: '清单', key: 'list' }]} active="feed" />
+  </div>
+</Base>

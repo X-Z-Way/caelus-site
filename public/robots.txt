@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://x-z-way.github.io/caelus-site/sitemap.xml

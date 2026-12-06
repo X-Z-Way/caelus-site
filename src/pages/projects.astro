@@ -1,0 +1,68 @@
+---
+import Base from '../layouts/Base.astro';
+import InfoCard from '../components/InfoCard.astro';
+import Tabs from '../components/Tabs.astro';
+import { pathById } from '../data/paths';
+import { getCollection } from 'astro:content';
+
+const path = pathById('preservation')!;
+const all = (await getCollection('projects')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const ongoing = all.filter((p) => p.data.status === 'ongoing');
+const archived = all.filter((p) => p.data.status === 'done' && p.data.archived);
+const fmt = (d: Date) => d.toISOString().slice(0, 10);
+---
+
+<Base path={path} page="作品集" pageEn="PROJECTS" description="做过的项目：网站、渲染、小工具。">
+  <div class="panel">
+    <InfoCard path={path} title="作品集" titleEn="PROJECTS" infoLabel="PROJECT INFO" stars={4}>
+      <section data-panel="all">
+        <ul class="list">
+          {all.map((p) => (
+            <li class="list__item" data-item data-category={p.data.tags[0] ?? ''} data-tags={p.data.tags.join(',')}>
+              <a class="list__link" href={`/projects/${p.id}`}>
+                <span class="list__title">{p.data.title}</span>
+                <span class="list__sum">{p.data.summary}</span>
+                <span class="list__meta">
+                  {fmt(p.data.date)} ·
+                  <span class={`chip chip--${p.data.status}`}>{p.data.status === 'ongoing' ? '进行中' : '已完成'}</span>
+                  {p.data.tags.map((t) => <span class="chip">{t}</span>)}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section data-panel="ongoing" hidden>
+        <ul class="list">
+          {ongoing.map((p) => (
+            <li class="list__item">
+              <a class="list__link" href={`/projects/${p.id}`}>
+                <span class="list__title">{p.data.title}</span>
+                <span class="list__sum">{p.data.summary}</span>
+                <span class="list__meta">{fmt(p.data.date)} · 进行中</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section data-panel="archive" hidden>
+        <ul class="list">
+          {archived.length === 0 && <li class="list__item"><span class="muted">暂无归档项目</span></li>}
+          {archived.map((p) => (
+            <li class="list__item">
+              <a class="list__link" href={`/projects/${p.id}`}>
+                <span class="list__title">{p.data.title}</span>
+                <span class="list__sum">{p.data.summary}</span>
+                <span class="list__meta">{fmt(p.data.date)} · 已归档</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </InfoCard>
+
+    <Tabs items={[{ label: '全部', key: 'all' }, { label: '进行中', key: 'ongoing' }, { label: '归档', key: 'archive' }]} active="all" />
+  </div>
+</Base>

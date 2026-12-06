@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import InfoCard from '../components/InfoCard.astro';
+import Tabs from '../components/Tabs.astro';
+import { pathById } from '../data/paths';
+import { getCollection } from 'astro:content';
+
+const path = pathById('harmony')!;
+const posts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const categories = [...new Set(posts.map((p) => p.data.category))];
+const tags = [...new Set(posts.flatMap((p) => p.data.tags))];
+const fmt = (d: Date) => d.toISOString().slice(0, 10);
+---
+
+<Base path={path} page="博客" pageEn="BLOG" description="记录与随笔：建站、渲染、学到的东西。">
+  <div class="panel">
+    <InfoCard path={path} title="博客" titleEn="BLOG" infoLabel="POST INFO" stars={3}>
+      <section data-panel="all">
+        <ul class="list">
+          {posts.map((p) => (
+            <li class="list__item">
+              <a class="list__link" href={`/blog/${p.id}`}>
+                <span class="list__title">{p.data.title}</span>
+                <span class="list__sum">{p.data.summary}</span>
+                <span class="list__meta">{fmt(p.data.date)} · {p.data.category}{p.data.tags.map((t) => ` · #${t}`)}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section data-panel="category" hidden>
+        <div class="chips">
+          {categories.map((c) => <a class="chip chip--link" href={`/blog?category=${encodeURIComponent(c)}`}>{c}</a>)}
+          {tags.map((t) => <a class="chip chip--link" href={`/blog?tag=${encodeURIComponent(t)}`}>#{t}</a>)}
+        </div>
+        <p class="muted" data-filter-note hidden></p>
+
+        <ul class="list" data-filter-list>
+          {posts.map((p) => (
+            <li class="list__item" data-item data-category={p.data.category} data-tags={p.data.tags.join(',')}>
+              <a class="list__link" href={`/blog/${p.id}`}>
+                <span class="list__title">{p.data.title}</span>
+                <span class="list__meta">{fmt(p.data.date)} · {p.data.category}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section data-panel="about" hidden>
+        <p class="lead">这里是关于博客的说明：写什么、多久更新、怎么订阅。</p>
+        <ul class="list">
+          <li class="list__item"><a class="list__link" href="/rss.xml"><span class="list__title">RSS 订阅</span><span class="list__meta">/rss.xml</span></a></li>
+          <li class="list__item"><a class="list__link" href="/search"><span class="list__title">站内搜索</span><span class="list__meta">/search</span></a></li>
+        </ul>
+      </section>
+    </InfoCard>
+
+    <Tabs items={[{ label: '全部', key: 'all' }, { label: '分类', key: 'category' }, { label: '关于', key: 'about' }]} active="all" />
+  </div>
+</Base>

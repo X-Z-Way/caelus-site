@@ -1,0 +1,28 @@
+---
+import { PATHS } from '../data/paths';
+
+interface Props {
+  current: string;
+}
+
+const { current } = Astro.props;
+---
+
+<nav class="switcher" aria-label="命途切换">
+  {PATHS.map((p) => (
+    <a
+      class={`switcher__item${p.id === current ? ' is-current' : ''}`}
+      href={p.route}
+      data-path-id={p.id}
+      data-hand-x={p.hand.x}
+      data-hand-y={p.hand.y}
+      aria-label={`命途·${p.zh}`}
+      aria-current={p.id === current ? 'page' : undefined}
+    >
+      <span class="switcher__disc">
+        <span class="switcher__emblem" style={`--emblem:url("/emblems/${p.id}.svg")`}></span>
+      </span>
+      <span class="switcher__zh">{p.zh}</span>
+    </a>
+  ))}
+</nav>

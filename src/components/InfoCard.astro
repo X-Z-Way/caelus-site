@@ -1,0 +1,56 @@
+---
+import type { PathDef } from '../data/paths';
+
+interface Props {
+  path: PathDef;
+  /** 页面名（大标题），默认用命途名 */
+  title?: string;
+  titleEn?: string;
+  infoLabel?: string;
+  stars?: number;
+  note?: string;
+  /** 详情页加宽 */
+  wide?: boolean;
+}
+
+const {
+  path,
+  title = path.zh,
+  titleEn = path.en,
+  infoLabel = 'AGENT INFO',
+  stars = 5,
+  note,
+  wide = false,
+} = Astro.props;
+---
+
+<section class={`card${wide ? ' card--wide' : ''}`} data-card>
+  <p class="card__label">{infoLabel}</p>
+
+  <div class="card__titleRow">
+    <h1 class="card__title">{title}</h1>
+    <p class="card__titleEn">{titleEn}</p>
+  </div>
+
+  <div class="card__pathRow">
+    <span class="card__pathPill">{path.zh}</span>
+    <span class="card__pathMeta">{path.en} / {path.element}</span>
+  </div>
+
+  <div class="card__stars" aria-label={`完成度 ${stars}/5`}>
+    {Array.from({ length: 5 }).map((_, i) => (
+      <svg class={`star${i < stars ? ' is-on' : ''}`} viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 2.6l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.6 6.1 20.8l1.2-6.6L2.4 9.6l6.7-.9L12 2.6Z"/>
+      </svg>
+    ))}
+  </div>
+
+  <div class="card__body">
+    <slot />
+  </div>
+
+  <div class="card__foot">
+    <span class="card__footKey">终结技</span>
+    <span class="card__footVal">{note ?? path.ultimate}</span>
+  </div>
+</section>

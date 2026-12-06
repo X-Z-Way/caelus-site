@@ -1,0 +1,26 @@
+---
+interface Props {
+  size?: number;
+  letter?: string;
+  variant?: 'hero' | 'mark';
+}
+
+const { size = 96, letter = 'C', variant = 'hero' } = Astro.props;
+
+// 16 角爆炸星形
+const spikes = 16;
+const outer = 50;
+const inner = 39.5;
+const pts: string[] = [];
+for (let i = 0; i < spikes * 2; i++) {
+  const r = i % 2 === 0 ? outer : inner;
+  const a = (Math.PI / spikes) * i - Math.PI / 2;
+  pts.push(`${(50 + Math.cos(a) * r).toFixed(2)},${(50 + Math.sin(a) * r).toFixed(2)}`);
+}
+const points = pts.join(' ');
+---
+
+<span class={`starbadge starbadge--${variant}`} style={`--size:${size}px`} aria-hidden="true">
+  <svg viewBox="0 0 100 100" focusable="false"><polygon points={points} /></svg>
+  <span class="starbadge__letter">{letter}</span>
+</span>

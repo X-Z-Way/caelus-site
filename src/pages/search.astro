@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import InfoCard from '../components/InfoCard.astro';
+import { pathById } from '../data/paths';
+
+const path = pathById('harmony')!;
+---
+
+<Base path={path} page="搜索" pageEn="SEARCH" description="站内搜索：文章与项目。">
+  <div class="panel">
+    <InfoCard path={path} title="搜索" titleEn="SEARCH" infoLabel="SEARCH" stars={5}>
+      <div class="search">
+        <input class="search__input" type="search" placeholder="输入关键词：Astro、渲染、示例…" data-search-input autocomplete="off" />
+        <div class="search__results" data-search-results>
+          <p class="muted">加载索引中…</p>
+        </div>
+      </div>
+    </InfoCard>
+  </div>
+</Base>

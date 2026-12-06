@@ -1,0 +1,25 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+!.env.example
+
+# 角色/道具素材走私有仓库或图床，不提交
+public/assets/paths/
+
+# 素材源文件、渲染中间产物、截图（含角色图，不进公开仓库）
+tools/_src/
+tools/_render/
+tools/_preview/
+tools/_shots/
+
+# 协作过程文件（派单与交付报告）
+_dispatch/
+T*_REPORT.md
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

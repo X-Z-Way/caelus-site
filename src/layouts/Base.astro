@@ -1,0 +1,62 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import Stage from '../components/Stage.astro';
+import TopBar from '../components/TopBar.astro';
+import PathSwitcher from '../components/PathSwitcher.astro';
+import PathTag from '../components/PathTag.astro';
+import StarBadge from '../components/StarBadge.astro';
+import { SITE } from '../data/site';
+import type { PathDef } from '../data/paths';
+import '../styles/global.css';
+
+interface Props {
+  path: PathDef;
+  page: string;
+  pageEn: string;
+  description?: string;
+}
+
+const { path, page, pageEn, description = SITE.description } = Astro.props;
+const docTitle = `${page} · ${pageEn} — ${SITE.name}`;
+---
+
+<!doctype html>
+<html lang="zh-CN" data-path={path.id}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{docTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={SITE.author} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content={path.bgTo} />
+    <meta property="og:title" content={docTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <ClientRouter />
+  </head>
+  <body
+    data-path={path.id}
+    data-path-en={path.en}
+    style={`--accent:${path.accent};--bg-from:${path.bgFrom};--bg-to:${path.bgTo};`}
+  >
+    <Stage pathId={path.id} />
+
+    <TopBar page={page} pageEn={pageEn} />
+
+    <main class="ui" data-ui>
+      <slot />
+    </main>
+
+    <PathSwitcher current={path.id} />
+    <PathTag en={path.en} />
+    <StarBadge size={96} letter="C" variant="hero" />
+
+    <div id="wipe" class="wipe" transition:persist aria-hidden="true"></div>
+
+    <script>
+      import '../scripts/ui';
+      import '../scripts/transition';
+    </script>
+  </body>
+</html>

@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import InfoCard from '../components/InfoCard.astro';
+import Tabs from '../components/Tabs.astro';
+import { pathById } from '../data/paths';
+import { SITE } from '../data/site';
+import { ABOUT } from '../data/about';
+
+const path = pathById('remembrance')!;
+---
+
+<Base path={path} page="关于" pageEn="ABOUT" description={`关于 ${SITE.author}：简介、联系方式与致谢。`}>
+  <div class="panel">
+    <InfoCard path={path} title="关于" titleEn="ABOUT" infoLabel="AGENT INFO" stars={5}>
+      <section data-panel="intro">
+        {ABOUT.intro.map((p) => <p class="lead">{p}</p>)}
+        <div class="rows">
+          {ABOUT.skills.map((s) => (
+            <div class="row"><span class="row__label">{s.label}</span><span class="row__value">{s.value}</span></div>
+          ))}
+        </div>
+      </section>
+
+      <section data-panel="contact" hidden>
+        <ul class="list">
+          <li class="list__item">
+            <button class="list__link list__link--static" type="button" data-copy-email={SITE.email}>
+              <span class="list__title">邮箱</span>
+              <span class="list__meta">{SITE.email} · 点击复制</span>
+            </button>
+          </li>
+          <li class="list__item"><a class="list__link" href={SITE.links.github} target="_blank" rel="noopener noreferrer"><span class="list__title">GitHub</span><span class="list__meta">{SITE.links.github}</span></a></li>
+          <li class="list__item"><span class="list__link list__link--static"><span class="list__title">所在地</span><span class="list__meta">{SITE.location}</span></span></li>
+        </ul>
+      </section>
+
+      <section data-panel="credits" hidden>
+        <ul class="credits">
+          {ABOUT.credits.map((c) => <li>{c}</li>)}
+        </ul>
+      </section>
+    </InfoCard>
+
+    <Tabs items={[{ label: '简介', key: 'intro' }, { label: '联系', key: 'contact' }, { label: '致谢', key: 'credits' }]} active="intro" />
+  </div>
+</Base>

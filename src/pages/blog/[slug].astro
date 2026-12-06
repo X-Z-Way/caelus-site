@@ -1,0 +1,41 @@
+---
+import Base from '../../layouts/Base.astro';
+import InfoCard from '../../components/InfoCard.astro';
+import Tabs from '../../components/Tabs.astro';
+import { pathById } from '../../data/paths';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+interface Props { post: CollectionEntry<'blog'> }
+
+const { post } = Astro.props;
+const path = pathById('harmony')!;
+const { Content } = await render(post);
+const fmt = (d: Date) => d.toISOString().slice(0, 10);
+---
+
+<Base path={path} page="博客" pageEn="BLOG" description={post.data.summary}>
+  <div class="panel">
+    <InfoCard path={path} title="博客" titleEn="BLOG" infoLabel="POST INFO" stars={3} wide>
+      <article class="article">
+        <nav class="crumbs">
+          <a href="/blog">博客</a><span>/</span><span>{post.data.category}</span>
+        </nav>
+        <h2 class="article__title">{post.data.title}</h2>
+        <p class="article__meta">{fmt(post.data.date)} · {post.data.category}{post.data.tags.map((t) => ` · #${t}`)}</p>
+        <div class="prose"><Content /></div>
+        <p class="article__back"><a class="btn" href="/blog">← 返回列表</a></p>
+      </article>
+    </InfoCard>
+
+    <Tabs items={[
+      { label: '全部', key: 'all', href: '/blog' },
+      { label: '分类', key: 'category', href: '/blog' },
+      { label: '关于', key: 'about', href: '/blog' },
+    ]} active="all" />
+  </div>
+</Base>

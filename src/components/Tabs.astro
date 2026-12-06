@@ -1,0 +1,49 @@
+---
+interface TabItem {
+  label: string;
+  key: string;
+  /** 有 href 时渲染成链接（详情页用） */
+  href?: string;
+}
+
+interface Props {
+  items: TabItem[];
+  active?: string;
+}
+
+const { items, active = items[0]?.key ?? '' } = Astro.props;
+const idx = Math.max(0, items.findIndex((i) => i.key === active));
+---
+
+<div
+  class="tabs"
+  data-tabs
+  role="tablist"
+  style={`--tab-count:${items.length};--tab-active:${idx}`}
+>
+  <span class="tabs__thumb" aria-hidden="true"></span>
+  {items.map((item, i) =>
+    item.href ? (
+      <a
+        class={`tabs__item${i === idx ? ' is-active' : ''}`}
+        href={item.href}
+        role="tab"
+        data-tab-key={item.key}
+        data-tab-index={i}
+      >
+        {item.label}
+      </a>
+    ) : (
+      <button
+        class={`tabs__item${i === idx ? ' is-active' : ''}`}
+        type="button"
+        role="tab"
+        aria-selected={i === idx ? 'true' : 'false'}
+        data-tab-key={item.key}
+        data-tab-index={i}
+      >
+        {item.label}
+      </button>
+    )
+  )}
+</div>
