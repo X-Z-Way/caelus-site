@@ -46,6 +46,15 @@
 5. 推送到 `main`（或在 Actions 里 Re-run）即自动构建部署（`.github/workflows/deploy.yml`）。
 6. 线上地址：`https://x-z-way.github.io/caelus-site/`
 
+## 以后怎么更新上线
+
+1. 改完文件后，打开 GitHub Desktop，左上角 Current repository 选 `caelus-site`。
+2. 左下角 Summary 填一句话，点 **Commit to main**。
+3. 点顶部 **Push origin**。
+4. 等 1–2 分钟，GitHub Actions 自动构建并部署，刷新线上页面即可。
+
+角色素材在 `caelus-assets` 仓库，改完图后同样在 GitHub Desktop 里切到 `caelus-assets` 提交并推送。
+
 ## 目录
 
 ```
