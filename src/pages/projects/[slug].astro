@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import InfoCard from '../../components/InfoCard.astro';
 import Tabs from '../../components/Tabs.astro';
 import { pathById } from '../../data/paths';
+import { localAsset } from '../../lib/asset';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -24,7 +25,7 @@ const p = project.data;
     <InfoCard path={path} title="作品集" titleEn="PROJECTS" infoLabel="PROJECT INFO" stars={4} wide>
       <article class="article">
         <nav class="crumbs">
-          <a href="/projects">作品集</a><span>/</span><span>{p.title}</span>
+          <a href={localAsset('/projects')}>作品集</a><span>/</span><span>{p.title}</span>
         </nav>
         <h2 class="article__title">{p.title}</h2>
         <p class="article__meta">
@@ -36,14 +37,14 @@ const p = project.data;
           {p.link && <a class="btn" href={p.link} target="_blank" rel="noopener noreferrer">在线地址</a>}
         </p>
         <div class="prose"><Content /></div>
-        <p class="article__back"><a class="btn" href="/projects">← 返回列表</a></p>
+        <p class="article__back"><a class="btn" href={localAsset('/projects')}>← 返回列表</a></p>
       </article>
     </InfoCard>
 
     <Tabs items={[
-      { label: '全部', key: 'all', href: '/projects' },
-      { label: '进行中', key: 'ongoing', href: '/projects' },
-      { label: '归档', key: 'archive', href: '/projects' },
+      { label: '全部', key: 'all', href: localAsset('/projects') },
+      { label: '进行中', key: 'ongoing', href: localAsset('/projects') },
+      { label: '归档', key: 'archive', href: localAsset('/projects') },
     ]} active="all" />
   </div>
 </Base>

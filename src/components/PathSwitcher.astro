@@ -1,5 +1,6 @@
 ---
 import { PATHS } from '../data/paths';
+import { localAsset } from '../lib/asset';
 
 interface Props {
   current: string;
@@ -12,7 +13,7 @@ const { current } = Astro.props;
   {PATHS.map((p) => (
     <a
       class={`switcher__item${p.id === current ? ' is-current' : ''}`}
-      href={p.route}
+      href={localAsset(p.route)}
       data-path-id={p.id}
       data-hand-x={p.hand.x}
       data-hand-y={p.hand.y}
@@ -20,7 +21,7 @@ const { current } = Astro.props;
       aria-current={p.id === current ? 'page' : undefined}
     >
       <span class="switcher__disc">
-        <span class="switcher__emblem" style={`--emblem:url("/emblems/${p.id}.svg")`}></span>
+        <span class="switcher__emblem" style={`--emblem:url("${localAsset(`/emblems/${p.id}.svg`)}")`}></span>
       </span>
       <span class="switcher__zh">{p.zh}</span>
     </a>

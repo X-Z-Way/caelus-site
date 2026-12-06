@@ -1,11 +1,5 @@
 /* ============ 字体 ============ */
-@font-face {
-  font-family: "Anton";
-  src: url("/fonts/anton-latin-400-normal.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
+
 
 /* ============ 设计令牌 ============ */
 :root {

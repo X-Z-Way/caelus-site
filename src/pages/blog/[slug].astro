@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import InfoCard from '../../components/InfoCard.astro';
 import Tabs from '../../components/Tabs.astro';
 import { pathById } from '../../data/paths';
+import { localAsset } from '../../lib/asset';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -23,19 +24,19 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10);
     <InfoCard path={path} title="博客" titleEn="BLOG" infoLabel="POST INFO" stars={3} wide>
       <article class="article">
         <nav class="crumbs">
-          <a href="/blog">博客</a><span>/</span><span>{post.data.category}</span>
+          <a href={localAsset('/blog')}>博客</a><span>/</span><span>{post.data.category}</span>
         </nav>
         <h2 class="article__title">{post.data.title}</h2>
         <p class="article__meta">{fmt(post.data.date)} · {post.data.category}{post.data.tags.map((t) => ` · #${t}`)}</p>
         <div class="prose"><Content /></div>
-        <p class="article__back"><a class="btn" href="/blog">← 返回列表</a></p>
+        <p class="article__back"><a class="btn" href={localAsset('/blog')}>← 返回列表</a></p>
       </article>
     </InfoCard>
 
     <Tabs items={[
-      { label: '全部', key: 'all', href: '/blog' },
-      { label: '分类', key: 'category', href: '/blog' },
-      { label: '关于', key: 'about', href: '/blog' },
+      { label: '全部', key: 'all', href: localAsset('/blog') },
+      { label: '分类', key: 'category', href: localAsset('/blog') },
+      { label: '关于', key: 'about', href: localAsset('/blog') },
     ]} active="all" />
   </div>
 </Base>

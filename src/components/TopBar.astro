@@ -1,6 +1,7 @@
 ---
 import { SITE } from '../data/site';
 import StarBadge from './StarBadge.astro';
+import { localAsset } from '../lib/asset';
 
 interface Props {
   page: string;
@@ -14,12 +15,12 @@ const github = SITE.links.github;
 <header class="topbar">
   <div class="topbar__left">
     <StarBadge size={40} variant="mark" letter="C" />
-    <a class="pill pill--brand" href="/">{SITE.name}</a>
+    <a class="pill pill--brand" href={localAsset('/')}>{SITE.name}</a>
     <span class="pill pill--page">{page} · {pageEn}</span>
   </div>
 
   <div class="topbar__right">
-    <a class="pill pill--search" href="/search">
+    <a class="pill pill--search" href={localAsset('/search')}>
       <svg class="pill__ico" viewBox="0 0 24 24" aria-hidden="true">
         <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
         <path d="m16 16 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>

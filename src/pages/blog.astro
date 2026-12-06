@@ -4,6 +4,7 @@ import InfoCard from '../components/InfoCard.astro';
 import Tabs from '../components/Tabs.astro';
 import { pathById } from '../data/paths';
 import { getCollection } from 'astro:content';
+import { localAsset } from '../lib/asset';
 
 const path = pathById('harmony')!;
 const posts = (await getCollection('blog', ({ data }) => !data.draft))
@@ -21,7 +22,7 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10);
         <ul class="list">
           {posts.map((p) => (
             <li class="list__item">
-              <a class="list__link" href={`/blog/${p.id}`}>
+              <a class="list__link" href={localAsset(`/blog/${p.id}`)}>
                 <span class="list__title">{p.data.title}</span>
                 <span class="list__sum">{p.data.summary}</span>
                 <span class="list__meta">{fmt(p.data.date)} · {p.data.category}{p.data.tags.map((t) => ` · #${t}`)}</span>
@@ -33,15 +34,15 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10);
 
       <section data-panel="category" hidden>
         <div class="chips">
-          {categories.map((c) => <a class="chip chip--link" href={`/blog?category=${encodeURIComponent(c)}`}>{c}</a>)}
-          {tags.map((t) => <a class="chip chip--link" href={`/blog?tag=${encodeURIComponent(t)}`}>#{t}</a>)}
+          {categories.map((c) => <a class="chip chip--link" href={localAsset(`/blog?category=${encodeURIComponent(c)}`)}>{c}</a>)}
+          {tags.map((t) => <a class="chip chip--link" href={localAsset(`/blog?tag=${encodeURIComponent(t)}`)}>#{t}</a>)}
         </div>
         <p class="muted" data-filter-note hidden></p>
 
         <ul class="list" data-filter-list>
           {posts.map((p) => (
             <li class="list__item" data-item data-category={p.data.category} data-tags={p.data.tags.join(',')}>
-              <a class="list__link" href={`/blog/${p.id}`}>
+              <a class="list__link" href={localAsset(`/blog/${p.id}`)}>
                 <span class="list__title">{p.data.title}</span>
                 <span class="list__meta">{fmt(p.data.date)} · {p.data.category}</span>
               </a>
@@ -53,8 +54,8 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10);
       <section data-panel="about" hidden>
         <p class="lead">这里是关于博客的说明：写什么、多久更新、怎么订阅。</p>
         <ul class="list">
-          <li class="list__item"><a class="list__link" href="/rss.xml"><span class="list__title">RSS 订阅</span><span class="list__meta">/rss.xml</span></a></li>
-          <li class="list__item"><a class="list__link" href="/search"><span class="list__title">站内搜索</span><span class="list__meta">/search</span></a></li>
+          <li class="list__item"><a class="list__link" href={localAsset('/rss.xml')}><span class="list__title">RSS 订阅</span><span class="list__meta">/rss.xml</span></a></li>
+          <li class="list__item"><a class="list__link" href={localAsset('/search')}><span class="list__title">站内搜索</span><span class="list__meta">/search</span></a></li>
         </ul>
       </section>
     </InfoCard>

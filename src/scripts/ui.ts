@@ -121,7 +121,11 @@ function syncPath() {
   if (word && path) word.textContent = path;
 
   const emblem = document.querySelector<HTMLElement>('.bg-emblem');
-  if (emblem && id) emblem.style.setProperty('--emblem', `url("/emblems/${id}.svg")`);
+  if (emblem && id) {
+    const basePath = (import.meta.env.BASE_URL ?? '/').toString();
+    const bp = basePath.endsWith('/') ? basePath : `${basePath}/`;
+    emblem.style.setProperty('--emblem', `url("${bp}emblems/${id}.svg")`);
+  }
 }
 
 document.addEventListener('astro:page-load', () => {
