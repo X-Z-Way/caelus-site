@@ -1,6 +1,9 @@
 /**
- * T4 命途切换过场（Web Animations API，无外部库）
+ * T4 过场 + T6-opt「不等待网络」版本
  * 0–350 丢弃 → 350–700 换页 → 700–1200 拾取 → 1200–1400 收束
+ *
+ * 关键改动：导航与图片都在后台进行，时间线按绝对时钟走；
+ * 遮罩最多盖住 700ms，不会因为图片/HTML 慢而停在全黑。
  */
 import { navigate } from 'astro:transitions/client';
 
@@ -14,7 +17,6 @@ let busy = false;
 let pending: Target | null = null;
 let currentHand = { x: 50, y: 50 };
 
-const $ = <T extends Element>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel);
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const EASE_OUT = 'cubic-bezier(.16,1,.3,1)';
@@ -29,12 +31,24 @@ function stageEls() {
   return { stage, char, charImg, weapon, wipe };
 }
 
-function preload(src: string) {
-  return new Promise<void>((res) => {
+/** 预热一张图，最多等 capMs；超时也继续（不阻塞过场） */
+function warm(src: string, capMs = 250) {
+  return new Promise<void>((resolve) => {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      resolve();
+    };
     const img = new Image();
-    img.onload = () => res();
-    img.onerror = () => res();
     img.src = src;
+    if (typeof img.decode === 'function') {
+      img.decode().then(finish, finish).catch(finish);
+    } else {
+      img.onload = finish;
+      img.onerror = finish;
+    }
+    setTimeout(finish, capMs);
   });
 }
 
@@ -48,7 +62,6 @@ function assetUrl(path: string) {
 }
 
 function spawnGhosts(char: HTMLElement, weapon: HTMLImageElement, hand: { x: number; y: number }) {
-  const ghosts: HTMLElement[] = [];
   for (let i = 0; i < 3; i++) {
     const g = document.createElement('img');
     g.src = weapon.currentSrc || weapon.src;
@@ -56,7 +69,6 @@ function spawnGhosts(char: HTMLElement, weapon: HTMLImageElement, hand: { x: num
     g.className = 'weapon-ghost';
     g.style.transformOrigin = `${hand.x}% ${hand.y}%`;
     char.appendChild(g);
-    ghosts.push(g);
     g.animate(
       [
         { transform: 'translate(0,0) rotate(0deg)', opacity: 0.55, offset: 0 },
@@ -66,7 +78,6 @@ function spawnGhosts(char: HTMLElement, weapon: HTMLImageElement, hand: { x: num
       { duration: D, delay: 40 * (i + 1), easing: EASE_IN, fill: 'both' }
     ).finished.finally(() => g.remove());
   }
-  return ghosts;
 }
 
 function burst(char: HTMLElement, hand: { x: number; y: number }) {
@@ -75,13 +86,15 @@ function burst(char: HTMLElement, hand: { x: number; y: number }) {
   ring.style.left = `${hand.x}%`;
   ring.style.top = `${hand.y}%`;
   char.appendChild(ring);
-  ring.animate(
-    [
-      { transform: 'translate(-50%,-50%) scale(.25)', opacity: 1 },
-      { transform: 'translate(-50%,-50%) scale(2.4)', opacity: 0 },
-    ],
-    { duration: 520, easing: EASE_OUT }
-  ).finished.finally(() => ring.remove());
+  ring
+    .animate(
+      [
+        { transform: 'translate(-50%,-50%) scale(.25)', opacity: 1 },
+        { transform: 'translate(-50%,-50%) scale(2.4)', opacity: 0 },
+      ],
+      { duration: 520, easing: EASE_OUT }
+    )
+    .finished.finally(() => ring.remove());
 
   for (let i = 0; i < 8; i++) {
     const a = (Math.PI * 2 * i) / 8 + Math.random() * 0.4;
@@ -94,10 +107,36 @@ function burst(char: HTMLElement, hand: { x: number; y: number }) {
     s.animate(
       [
         { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 },
-        { transform: `translate(-50%,-50%) translate(${Math.cos(a) * dist}px, ${Math.sin(a) * dist}px) scale(.2)`, opacity: 0 },
+        {
+          transform: `translate(-50%,-50%) translate(${Math.cos(a) * dist}px, ${Math.sin(a) * dist}px) scale(.2)`,
+          opacity: 0,
+        },
       ],
       { duration: 460 + Math.random() * 120, easing: EASE_OUT }
     ).finished.finally(() => s.remove());
+  }
+}
+
+/** 换图：没解码完就先显示 CSS 剪影，解码完再显形 */
+function applyImages(char: HTMLElement, cImg: HTMLImageElement, wpn: HTMLImageElement | null, newChar: string, newWeapon: string) {
+  cImg.src = newChar;
+  cImg.style.opacity = '1';
+  if (!(cImg.complete && cImg.naturalWidth > 0)) {
+    cImg.style.opacity = '0';
+    char.classList.add('is-pending');
+    const clear = () => {
+      cImg.style.opacity = '1';
+      char.classList.remove('is-pending');
+    };
+    cImg.decode().then(clear, clear).catch(clear);
+    setTimeout(clear, 8000);
+  } else {
+    char.classList.remove('is-pending');
+  }
+
+  if (wpn) {
+    wpn.src = newWeapon;
+    wpn.style.opacity = '1';
   }
 }
 
@@ -114,7 +153,7 @@ export async function playTransition(target: Target, opts: { skipDrop?: boolean 
   document.body.classList.add('is-transitioning');
 
   const { stage, char, charImg, weapon, wipe } = stageEls();
-  if (!stage || !char) {
+  if (!stage || !char || !charImg) {
     busy = false;
     await navigate(target.route);
     return;
@@ -122,7 +161,6 @@ export async function playTransition(target: Target, opts: { skipDrop?: boolean 
 
   const newChar = assetUrl(`/assets/paths/${target.id}/char.webp`);
   const newWeapon = assetUrl(`/assets/paths/${target.id}/weapon.webp`);
-  const preloads = Promise.all([preload(newChar), preload(newWeapon)]);
 
   const started = performance.now();
   const at = async (ms: number) => {
@@ -131,26 +169,23 @@ export async function playTransition(target: Target, opts: { skipDrop?: boolean 
   };
 
   try {
+    /* ---------- 0–350ms 丢弃 ---------- */
     if (!opts.skipDrop) {
-      /* ---------- 0–350ms 丢弃 ---------- */
-      charImg?.classList.add('is-silhouette');
-
+      charImg.classList.add('is-silhouette');
       if (weapon) {
         weapon.style.opacity = '1';
         weapon.style.transformOrigin = `${currentHand.x}% ${currentHand.y}%`;
         spawnGhosts(char, weapon, currentHand);
-        weapon
-          .animate(
-            [
-              { transform: 'translate(0,0) rotate(0deg)', opacity: 0, offset: 0 },
-              { transform: 'translate(0,0) rotate(0deg)', opacity: 1, offset: 0.12 },
-              { transform: 'translate(-2%,-6%) rotate(20deg)', opacity: 1, offset: 0.3 },
-              { transform: 'translate(38%,60vh) rotate(70deg)', opacity: 0, offset: 1 },
-            ],
-            { duration: D, easing: EASE_IN, fill: 'both' }
-          );
+        weapon.animate(
+          [
+            { transform: 'translate(0,0) rotate(0deg)', opacity: 0, offset: 0 },
+            { transform: 'translate(0,0) rotate(0deg)', opacity: 1, offset: 0.12 },
+            { transform: 'translate(-2%,-6%) rotate(20deg)', opacity: 1, offset: 0.3 },
+            { transform: 'translate(38%,60vh) rotate(70deg)', opacity: 0, offset: 1 },
+          ],
+          { duration: D, easing: EASE_IN, fill: 'both' }
+        );
       }
-
       wipe?.animate(
         [
           { transform: 'translateX(-110%) skewX(-12deg)', opacity: 0, offset: 0 },
@@ -161,7 +196,7 @@ export async function playTransition(target: Target, opts: { skipDrop?: boolean 
         { duration: D, easing: EASE_IN, fill: 'both' }
       );
     } else {
-      charImg?.classList.add('is-silhouette');
+      charImg.classList.add('is-silhouette');
       wipe?.animate(
         [
           { transform: 'translateX(-110%) skewX(-12deg)', opacity: 1 },
@@ -171,40 +206,42 @@ export async function playTransition(target: Target, opts: { skipDrop?: boolean 
       );
     }
 
-    /* ---------- 350–700ms 换页（遮罩盖住时） ---------- */
-    await at(opts.skipDrop ? 260 : D);
-    await preloads;
+    await at(D);
 
-    const loaded = new Promise<void>((res) => {
-      document.addEventListener('astro:page-load', () => res(), { once: true });
-    });
-    await navigate(target.route);
-    await loaded;
+    /* ---------- 350ms：导航与预热都在后台跑，最多等 250ms ---------- */
+    const navDone = (async () => {
+      const loaded = new Promise<void>((res) => {
+        document.addEventListener('astro:page-load', () => res(), { once: true });
+      });
+      try {
+        await navigate(target.route);
+        await loaded;
+      } catch {
+        /* 导航失败也不中断时间线 */
+      }
+      const fresh = stageEls();
+      if (fresh.stage) fresh.stage.dataset.path = target.id;
+      currentHand = { x: target.handX, y: target.handY };
+    })();
 
-    // 舞台是 persist 节点：在剪影状态下手动换图
-    const fresh = stageEls();
-    const cImg = fresh.charImg ?? charImg;
-    const wpn = fresh.weapon ?? weapon;
-    if (cImg) cImg.src = newChar;
-    if (wpn) {
-      wpn.src = newWeapon;
-      wpn.style.opacity = '1';
-      wpn.style.transformOrigin = `${target.handX}% ${target.handY}%`;
-    }
-    if (fresh.stage) fresh.stage.dataset.path = target.id;
-    currentHand = { x: target.handX, y: target.handY };
+    await Promise.race([navDone, wait(250)]);
 
-    /* ---------- 700ms：遮罩扫出 + 新道具飞入 ---------- */
+    // 图片地址是已知的：不等 HTML，先把图换上（剪影/占位遮住空档）
+    const current = stageEls();
+    applyImages(current.char ?? char, current.charImg ?? charImg, current.weapon ?? weapon, newChar, newWeapon);
+
+    /* ---------- 700ms：遮罩扫出（不等导航） ---------- */
     await at(700);
-    const wipeNow = fresh.wipe ?? wipe;
+    const wipeNow = stageEls().wipe ?? wipe;
     wipeNow?.animate(
       [
         { transform: 'translateX(0%) skewX(-12deg)', opacity: 1 },
-        { transform: 'translateX(110%) skewX(-12deg)', opacity: 1 },
+        { transform: 'translateX(110%) skewX(-12deg)', opacity: 0 },
       ],
       { duration: D, easing: EASE_OUT, fill: 'both' }
     );
 
+    const wpn = stageEls().weapon ?? weapon;
     if (wpn) {
       const fly = wpn.animate(
         [
@@ -214,9 +251,8 @@ export async function playTransition(target: Target, opts: { skipDrop?: boolean 
         ],
         { duration: PICK, easing: EASE_OUT, fill: 'both' }
       );
-      burst(fresh.char ?? char, { x: target.handX, y: target.handY });
+      burst(stageEls().char ?? char, { x: target.handX, y: target.handY });
       fly.finished.finally(() => {
-        // 角色图已含道具：动画结束后彻底隐藏道具层（必须 cancel，否则 fill 会钉住 opacity）
         wpn.getAnimations().forEach((a) => a.cancel());
         wpn.style.opacity = '0';
       });
@@ -224,12 +260,28 @@ export async function playTransition(target: Target, opts: { skipDrop?: boolean 
 
     /* ---------- 1200ms：剪影还原 + 卡片逐行入场 ---------- */
     await at(1200);
-    cImg?.classList.remove('is-silhouette');
+    const revealChar = () => (stageEls().charImg ?? charImg).classList.remove('is-silhouette');
+    const img = stageEls().charImg ?? charImg;
+    if (img.complete && img.naturalWidth > 0) {
+      revealChar();
+    } else {
+      img.addEventListener('load', revealChar, { once: true });
+      img.addEventListener('error', revealChar, { once: true });
+      setTimeout(revealChar, 1200);
+    }
+
     document.body.classList.add('is-entering');
     await at(1400);
     document.body.classList.remove('is-entering');
+
     wipeNow?.getAnimations().forEach((a) => a.cancel());
-    if (wipeNow) wipeNow.style.opacity = '0';  } finally {
+    if (wipeNow) wipeNow.style.opacity = '0';
+
+    // 兜底：导航若还没完成，等它完成后清理（不阻塞 UI）
+    navDone.finally(() => {
+      document.body.classList.remove('is-transitioning');
+    });
+  } finally {
     document.body.classList.remove('is-transitioning');
     busy = false;
     if (pending) {
@@ -249,7 +301,7 @@ document.addEventListener('click', (e) => {
     e.preventDefault();
     return;
   }
-  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || (e as MouseEvent).button !== 0) return;
   e.preventDefault();
   playTransition({
     id,
@@ -259,8 +311,11 @@ document.addEventListener('click', (e) => {
   });
 });
 
-/* 记录当前命途的手部锚点，供下一次“丢弃”使用 */
+/* 记录当前命途的手部锚点，供下一次「丢弃」使用 */
 document.addEventListener('astro:page-load', () => {
   const cur = document.querySelector<HTMLAnchorElement>('a[data-path-id][aria-current="page"]');
   if (cur) currentHand = { x: Number(cur.dataset.handX ?? 50), y: Number(cur.dataset.handY ?? 50) };
 });
+
+/* 供自动化测试探测：模块已加载、点击拦截已就绪 */
+(window as unknown as { __t6optReady?: boolean }).__t6optReady = true;

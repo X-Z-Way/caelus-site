@@ -765,3 +765,26 @@ a.list__link:hover { border-color: color-mix(in srgb, var(--accent) 60%, transpa
   .timeline__year { font-size: 20px; }
   .lead { font-size: 15px; }
 }
+
+/* ============ T6-opt：徽记改为内联 SVG ============ */
+.switcher__emblem {
+  display: block;
+  width: 46%; height: 46%;
+  color: rgba(255, 255, 255, 0.72);
+  background: none;
+  -webkit-mask: none;
+  mask: none;
+  transition: color 220ms linear;
+}
+.switcher__emblem svg { width: 100%; height: 100%; display: block; fill: currentColor; }
+.switcher__item.is-current .switcher__emblem { color: var(--ink); }
+.switcher__item:hover .switcher__emblem { color: rgba(255, 255, 255, 0.92); }
+.switcher__item.is-current:hover .switcher__emblem { color: var(--ink); }
+
+.bg-emblem { background: none; -webkit-mask: none; mask: none; color: #fff; opacity: 0.05; }
+.bg-emblem svg { width: 100%; height: 100%; display: block; fill: currentColor; }
+
+
+/* ============ T6-opt：图片未解码时的剪影占位 ============ */
+.char.is-pending .char__img { opacity: 0 !important; }
+.char.is-pending .char__silhouette { display: block; }

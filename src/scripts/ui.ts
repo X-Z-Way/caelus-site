@@ -1,3 +1,7 @@
+import { EMBLEMS } from '../lib/emblems';
+import { PATHS, charPath, weaponPath } from '../data/paths';
+import { asset } from '../lib/asset';
+
 /// <reference types="astro/client" />
 
 type Star = { x: number; y: number; r: number; p: number; s: number };
@@ -120,11 +124,12 @@ function syncPath() {
   if (stage && id) stage.dataset.path = id;
   if (word && path) word.textContent = path;
 
-  const emblem = document.querySelector<HTMLElement>('.bg-emblem');
+  const emblem = document.querySelector<HTMLElement>('[data-bg-emblem]');
   if (emblem && id) {
-    const basePath = (import.meta.env.BASE_URL ?? '/').toString();
-    const bp = basePath.endsWith('/') ? basePath : `${basePath}/`;
-    emblem.style.setProperty('--emblem', `url("${bp}emblems/${id}.svg")`);
+    const svg = EMBLEMS[id];
+    if (svg && emblem.innerHTML.trim() === '') emblem.innerHTML = svg;
+    else if (svg && emblem.dataset.path !== id) emblem.innerHTML = svg;
+    emblem.dataset.path = id;
   }
 }
 
@@ -262,3 +267,45 @@ document.addEventListener('astro:page-load', () => {
   initFilters();
   initSearch();
 });
+
+/* ---------- 预取其余命途的角色/道具图（最多 2 并发，失败静默） ---------- */
+let prefetched = false;
+
+function prefetchOthers(currentId: string) {
+  const queue = PATHS.filter((p) => p.id !== currentId).flatMap((p) => [
+    asset(charPath(p)),
+    asset(weaponPath(p)),
+  ]);
+
+  let active = 0;
+  let idx = 0;
+
+  const next = () => {
+    while (active < 2 && idx < queue.length) {
+      const src = queue[idx++];
+      active++;
+      const img = new Image();
+      const done = () => { active--; next(); };
+      img.onload = done;
+      img.onerror = done;
+      img.src = src;
+    }
+  };
+
+  next();
+}
+
+function schedulePrefetch() {
+  if (prefetched) return;
+  prefetched = true;
+  const id = document.body.dataset.path ?? 'destruction';
+  const run = () => prefetchOthers(id);
+  if ('requestIdleCallback' in window) {
+    (window as unknown as { requestIdleCallback: (cb: () => void, o?: { timeout: number }) => void })
+      .requestIdleCallback(run, { timeout: 3000 });
+  } else {
+    setTimeout(run, 800);
+  }
+}
+
+document.addEventListener('astro:page-load', schedulePrefetch);

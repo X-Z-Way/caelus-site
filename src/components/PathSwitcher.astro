@@ -1,6 +1,7 @@
 ---
 import { PATHS } from '../data/paths';
 import { localAsset } from '../lib/asset';
+import { EMBLEMS } from '../lib/emblems';
 
 interface Props {
   current: string;
@@ -21,7 +22,7 @@ const { current } = Astro.props;
       aria-current={p.id === current ? 'page' : undefined}
     >
       <span class="switcher__disc">
-        <span class="switcher__emblem" style={`--emblem:url("${localAsset(`/emblems/${p.id}.svg`)}")`}></span>
+        <span class="switcher__emblem" set:html={EMBLEMS[p.id]} />
       </span>
       <span class="switcher__zh">{p.zh}</span>
     </a>

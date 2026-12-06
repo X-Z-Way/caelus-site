@@ -1,6 +1,7 @@
 ---
 import { PATHS, charPath, weaponPath } from '../data/paths';
 import { asset } from '../lib/asset';
+import { EMBLEMS } from '../lib/emblems';
 
 interface Props {
   pathId?: string;
@@ -11,7 +12,6 @@ const path = PATHS.find((p) => p.id === pathId) ?? PATHS[0];
 
 const charSrc = asset(charPath(path));
 const weaponSrc = asset(weaponPath(path));
-const emblemUrl = asset(`/emblems/${path.id}.svg`);
 ---
 
 <!-- 舞台层：持久节点（transition:persist），页面切换时整层不重建 -->
@@ -27,7 +27,7 @@ const emblemUrl = asset(`/emblems/${path.id}.svg`);
   <div class="bg-band" data-layer="bg-band"></div>
   <canvas class="bg-stars" id="bg-stars" data-layer="bg-stars"></canvas>
   <div class="bg-word" data-layer="bg-word" data-word>{path.en}</div>
-  <div class="bg-emblem" data-layer="bg-emblem" style={`--emblem:url("${emblemUrl}")`}></div>
+  <div class="bg-emblem" data-layer="bg-emblem" data-bg-emblem set:html={EMBLEMS[path.id]}></div>
   <div class="bg-grain" data-layer="bg-grain"></div>
   <div class="bg-film" data-layer="bg-film"></div>
 

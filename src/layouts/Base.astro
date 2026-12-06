@@ -19,6 +19,14 @@ interface Props {
 
 const { path, page, pageEn, description = SITE.description } = Astro.props;
 const fontUrl = localAsset('/fonts/anton-latin-400-normal.woff2');
+
+// 素材基址的 origin：有外部基址用它，否则用站点 origin
+const rawAssetBase = (import.meta.env.PUBLIC_ASSET_BASE ?? '').toString().trim();
+const assetOrigin = rawAssetBase
+  ? new URL(rawAssetBase).origin
+  : Astro.site
+    ? new URL(Astro.site).origin
+    : '';
 const docTitle = `${page} · ${pageEn} — ${SITE.name}`;
 ---
 
@@ -32,6 +40,7 @@ const docTitle = `${page} · ${pageEn} — ${SITE.name}`;
     <meta name="author" content={SITE.author} />
     <link rel="icon" href={localAsset('/favicon.svg')} type="image/svg+xml" />
     <meta name="theme-color" content={path.bgTo} />
+    {assetOrigin && <link rel="preconnect" href={assetOrigin} crossorigin />}
     <meta property="og:title" content={docTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
