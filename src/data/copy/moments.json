@@ -1,28 +1,54 @@
 {
-  "galleryNote": "示例：把你的照片放进 public/gallery/，再在这里加 img。",
+  "galleryNote": "如图所示，这是我的兴趣爱好",
   "groups": [
     {
       "key": "book",
       "label": "书",
       "items": [
-        { "title": "示例 · 一本书", "note": "替换成你在读的书", "year": "2026" },
-        { "title": "示例 · 另一本书", "note": "一句话感受", "year": "2025" }
+        {
+          "title": "示例 · 一本书",
+          "note": "替换成你在读的书",
+          "year": "2026"
+        },
+        {
+          "title": "示例 · 另一本书",
+          "note": "一句话感受",
+          "year": "2025"
+        }
       ]
     },
     {
       "key": "film",
       "label": "影",
-      "items": [{ "title": "示例 · 一部电影", "note": "一句话影评", "year": "2026" }]
+      "items": [
+        {
+          "title": "示例 · 一部电影",
+          "note": "一句话影评",
+          "year": "2026"
+        }
+      ]
     },
     {
       "key": "music",
       "label": "音",
-      "items": [{ "title": "示例 · 一张专辑", "note": "循环了很久", "year": "2026" }]
+      "items": [
+        {
+          "title": "示例 · 一张专辑",
+          "note": "循环了很久",
+          "year": "2026"
+        }
+      ]
     },
     {
       "key": "game",
       "label": "游",
-      "items": [{ "title": "示例 · 一款游戏", "note": "一句话评价", "year": "2026" }]
+      "items": [
+        {
+          "title": "示例 · 一款游戏",
+          "note": "一句话评价",
+          "year": "2026"
+        }
+      ]
     }
   ]
 }
