@@ -700,14 +700,24 @@ if (document.readyState === 'complete') primeDiscard();
 else window.addEventListener('load', primeDiscard, { once: true });
 
 /* ---------- 预热拾取段与立绘 ---------- */
+/**
+ * 已经预热过的地址：pointerenter 在捕获阶段会对链接本身和它内部的图标 / 文字各触发一次，
+ * 不去重的话同一个 1.5MB 视频会被重复下载好几份，把目标页 HTML 的请求挤到后面，
+ * 换页被拖慢、进场动画接不上。
+ */
+const prefetched = new Set<string>();
+
 function prefetchTarget(link: HTMLAnchorElement | null) {
   if (!link) return;
   const t = resolveTarget(link);
   // 同页跳转走轻过场，不需要人物素材
   if (!t || t.samePath) return;
   const id = t.id;
-  fetch(assetUrl(`/assets/paths/${id}/pickup.mp4`), { cache: 'force-cache' }).catch(() => undefined);
-  fetch(assetUrl(`/assets/paths/${id}/char.webp`), { cache: 'force-cache' }).catch(() => undefined);
+  for (const url of [assetUrl(`/assets/paths/${id}/pickup.mp4`), assetUrl(`/assets/paths/${id}/char.webp`)]) {
+    if (prefetched.has(url)) continue;
+    prefetched.add(url);
+    fetch(url, { cache: 'force-cache' }).catch(() => undefined);
+  }
 }
 
 document.addEventListener(
