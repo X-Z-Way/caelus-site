@@ -1,0 +1,13 @@
+{
+  "name": "CAELUS",
+  "description": "个人网站：记录项目、文章与日常。",
+  "author": "许以梦",
+  "location": "中国 · 某座城市",
+  "email": "hello@example.com",
+  "status": "在线",
+  "links": {
+    "github": "https://github.com/your-name",
+    "bilibili": "",
+    "twitter": ""
+  }
+}

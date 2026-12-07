@@ -11,7 +11,7 @@ const path = pathById('remembrance')!;
 
 <Base path={path} page="关于" pageEn="ABOUT" description={`关于 ${SITE.author}：简介、联系方式与致谢。`}>
   <div class="panel">
-    <InfoCard path={path} title="关于" titleEn="ABOUT" infoLabel="AGENT INFO" stars={5}>
+    <InfoCard path={path} title="关于" titleEn="ABOUT" infoLabel="PAGE INFO" stars={5}>
       <section data-panel="intro">
         {ABOUT.intro.map((p) => <p class="lead">{p}</p>)}
         <div class="rows">

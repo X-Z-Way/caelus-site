@@ -1,0 +1,23 @@
+---
+import '../styles/admin.css';
+import { localAsset } from '../lib/asset';
+
+interface Props {
+  title?: string;
+}
+const { title = '编辑台' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title} — CAELUS</title>
+    <link rel="icon" href={localAsset('/favicon.svg')} type="image/svg+xml" />
+  </head>
+  <body class="admin">
+    <slot />
+  </body>
+</html>

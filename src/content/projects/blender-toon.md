@@ -1,6 +1,6 @@
 ---
 title: 示例 · 三渲二角色渲染
-summary: 用 Blender 把 MMD 模型渲染成绝区零风格的立绘。
+summary: 用 Blender 把 MMD 模型渲染成风格化立绘。
 tags: [Blender, MMD, 三渲二]
 status: done
 archived: true

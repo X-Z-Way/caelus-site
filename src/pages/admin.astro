@@ -1,0 +1,178 @@
+---
+import Admin from '../layouts/Admin.astro';
+import { localAsset } from '../lib/asset';
+---
+
+<Admin title="编辑台">
+  <header class="adm-top">
+    <div class="adm-brand">
+      <span class="adm-badge">C</span>
+      <div>
+        <h1>编辑台</h1>
+        <p>文章 / 项目 / 动态 · 传图 · 直接提交到 GitHub</p>
+      </div>
+      <a class="adm-btn adm-btn--ghost adm-home" href={localAsset('/')}>← 回到站点</a>
+    </div>
+    <div class="adm-auth" data-auth>
+      <label class="adm-field">
+        <span>GitHub 令牌</span>
+        <input type="password" data-token-input placeholder="粘贴 GitHub 个人访问令牌" autocomplete="off" spellcheck="false" />
+      </label>
+      <button type="button" class="adm-btn" data-token-save>保存令牌</button>
+      <button type="button" class="adm-btn adm-btn--ghost" data-token-clear hidden>清除令牌</button>
+      <span class="adm-status" data-auth-status></span>
+    </div>
+  </header>
+
+  <main class="adm-main">
+    <section class="adm-panel adm-copy" data-copy-panel hidden>
+      <div class="adm-panel__head">
+        <h2 data-copy-title>页面文案</h2>
+        <div class="adm-row"><span class="adm-status" data-copy-status></span></div>
+      </div>
+      <div class="adm-copy-pages" role="tablist" aria-label="页面">
+        <button type="button" class="adm-type is-active" data-copy-btn="site">站点</button>
+        <button type="button" class="adm-type" data-copy-btn="home">首页</button>
+        <button type="button" class="adm-type" data-copy-btn="blog">博客</button>
+        <button type="button" class="adm-type" data-copy-btn="moments">兴趣</button>
+        <button type="button" class="adm-type" data-copy-btn="about">关于</button>
+      </div>
+      <div class="adm-copy-fields" data-copy-fields></div>
+      <div class="adm-actions">
+        <button type="button" class="adm-btn adm-btn--primary" data-copy-save>保存文案</button>
+        <button type="button" class="adm-btn adm-btn--ghost" data-copy-reload>重新加载</button>
+      </div>
+    </section>
+
+    <section class="adm-panel adm-list" data-list-panel>
+      <div class="adm-types" role="tablist" aria-label="内容类型">
+        <button type="button" class="adm-type is-active" data-type-btn="blog" role="tab" aria-selected="true">文章</button>
+        <button type="button" class="adm-type" data-type-btn="projects" role="tab" aria-selected="false">项目</button>
+        <button type="button" class="adm-type" data-type-btn="moments" role="tab" aria-selected="false">动态</button>
+        <button type="button" class="adm-type" data-type-btn="copy" role="tab" aria-selected="false">页面文案</button>
+      </div>
+      <div class="adm-panel__head">
+        <h2 data-list-title>文章</h2>
+        <div class="adm-row">
+          <button type="button" class="adm-btn adm-btn--ghost" data-refresh>刷新</button>
+          <button type="button" class="adm-btn" data-new>新建</button>
+        </div>
+      </div>
+      <ul class="adm-items" data-post-list>
+        <li class="adm-empty">填好令牌后点「刷新」加载列表。</li>
+      </ul>
+    </section>
+
+    <section class="adm-panel adm-editor" data-editor-panel hidden>
+      <div class="adm-panel__head">
+        <h2 data-editor-title>新建</h2>
+        <div class="adm-row">
+          <span class="adm-status" data-editor-status></span>
+        </div>
+      </div>
+
+      <form class="adm-form" data-form autocomplete="off">
+        <div class="adm-grid">
+          <label class="adm-field adm-field--wide" data-for="blog projects">
+            <span>标题</span>
+            <input name="title" data-f-title maxlength="120" />
+          </label>
+
+          <label class="adm-field" data-for="blog projects moments">
+            <span>日期</span>
+            <input name="date" data-f-date type="date" required />
+          </label>
+
+          <label class="adm-field" data-for="blog">
+            <span>分类</span>
+            <input name="category" data-f-category value="随笔" list="adm-cats" />
+            <datalist id="adm-cats">
+              <option value="随笔"></option>
+              <option value="记录"></option>
+              <option value="技术"></option>
+            </datalist>
+          </label>
+
+          <label class="adm-field adm-field--wide" data-for="blog projects">
+            <span>标签（逗号分隔）</span>
+            <input name="tags" data-f-tags placeholder="Astro, CSS" />
+          </label>
+
+          <label class="adm-field adm-field--wide" data-for="blog projects">
+            <span>摘要</span>
+            <input name="summary" data-f-summary maxlength="200" />
+          </label>
+
+          <label class="adm-field" data-for="projects">
+            <span>状态</span>
+            <select name="status" data-f-status>
+              <option value="ongoing">进行中</option>
+              <option value="done">已完成</option>
+            </select>
+          </label>
+
+          <label class="adm-field adm-field--inline" data-for="projects">
+            <input type="checkbox" data-f-archived />
+            <span>归档（不在进行中列表里出现）</span>
+          </label>
+
+          <label class="adm-field" data-for="projects">
+            <span>链接（可选）</span>
+            <input name="link" data-f-link placeholder="https://…" />
+          </label>
+
+          <label class="adm-field" data-for="projects">
+            <span>仓库地址（可选）</span>
+            <input name="repo" data-f-repo placeholder="https://github.com/…" />
+          </label>
+
+          <label class="adm-field adm-field--inline" data-for="blog">
+            <input type="checkbox" data-f-draft />
+            <span>存为草稿（不在列表/ RSS 里出现）</span>
+          </label>
+
+          <label class="adm-field adm-field--wide" data-for="moments">
+            <span>动态内容（必填，可多行）</span>
+            <textarea data-f-text rows="5" placeholder="今天做了什么…"></textarea>
+          </label>
+
+          <label class="adm-field adm-field--wide" data-for="moments">
+            <span>图片地址（可选）</span>
+            <input name="image" data-f-image placeholder="用下面的「上传图片」自动填" />
+          </label>
+        </div>
+
+        <div class="adm-field adm-field--wide" data-for="blog projects">
+          <span>正文（Markdown）</span>
+          <div class="adm-toolbar">
+            <button type="button" class="adm-btn adm-btn--ghost" data-insert-image data-target="body">插入图片</button>
+            <input type="file" accept="image/*" data-image-input hidden />
+            <span class="adm-status" data-image-status></span>
+          </div>
+          <textarea data-f-body rows="18" spellcheck="false" placeholder="支持 Markdown。图片用「插入图片」按钮，会自动带上站点子路径。"></textarea>
+        </div>
+
+        <div class="adm-field adm-field--wide" data-for="moments">
+          <div class="adm-toolbar">
+            <button type="button" class="adm-btn adm-btn--ghost adm-image-btn" data-insert-image-moment>上传图片并填入地址</button>
+            <span class="adm-status" data-image-status></span>
+          </div>
+        </div>
+
+        <div class="adm-actions">
+          <button type="submit" class="adm-btn adm-btn--primary" data-save>保存并发布</button>
+          <button type="button" class="adm-btn adm-btn--ghost" data-cancel>返回列表</button>
+          <button type="button" class="adm-btn adm-btn--danger" data-delete hidden>删除</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <p class="adm-foot">
+    令牌只保存在这台浏览器的 localStorage，不会写进源码、URL 或日志。仓库：X-Z-Way/caelus-site，分支 main。
+  </p>
+</Admin>
+
+<script>
+  import '../scripts/admin';
+</script>

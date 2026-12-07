@@ -1,7 +1,8 @@
 ---
-import { PATHS, charPath, weaponPath } from '../data/paths';
+import { PATHS, charPath } from '../data/paths';
 import { asset } from '../lib/asset';
 import { EMBLEMS } from '../lib/emblems';
+import Cassettes from './Cassettes.astro';
 
 interface Props {
   pathId?: string;
@@ -11,7 +12,6 @@ const { pathId = 'destruction' } = Astro.props;
 const path = PATHS.find((p) => p.id === pathId) ?? PATHS[0];
 
 const charSrc = asset(charPath(path));
-const weaponSrc = asset(weaponPath(path));
 ---
 
 <!-- 舞台层：持久节点（transition:persist），页面切换时整层不重建 -->
@@ -23,33 +23,132 @@ const weaponSrc = asset(weaponPath(path));
   transition:persist
   aria-hidden="true"
 >
-  <div class="bg-base" data-layer="bg-base"></div>
-  <div class="bg-band" data-layer="bg-band"></div>
-  <canvas class="bg-stars" id="bg-stars" data-layer="bg-stars"></canvas>
+  <div class="bg-wall" data-layer="bg-wall"></div>
+  <Cassettes />
+  <!-- 待机水晶铁轨 + 小火车（脚本见 src/scripts/rail.ts） -->
+  <svg class="rail" data-rail aria-hidden="true">
+    <defs>
+      <mask id="rail-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+        <path class="rail__reveal" data-rail-reveal fill="none" stroke="#fff" stroke-width="276" stroke-linecap="round" d="" />
+      </mask>
+    </defs>
+    <g class="rail__tracks" data-rail-tracks mask="url(#rail-mask)">
+      <path class="rail__shadow" data-rail-shadow d="" />
+      <path class="rail__side" data-rail-side d="" />
+      <path class="rail__bed" data-rail-bed d="" />
+      <path class="rail__gap" data-rail-gap d="" />
+      <path class="rail__tie" data-rail-tie d="" />
+      <path class="rail__shine" data-rail-shine d="" />
+    </g>
+    <path class="rail__trail-glow" data-rail-trail-glow d="" />
+    <path class="rail__trail" data-rail-trail d="" />
+    <g class="rail__train" data-rail-train>
+      <g class="rail__car" data-car="0">
+        <rect class="rail__under" x="-28" y="2" width="56" height="8" rx="2" />
+        <rect class="rail__body" x="-28" y="-12" width="54" height="16" rx="4" />
+        <rect class="rail__roof" x="-28" y="-16" width="54" height="5" rx="2.5" />
+        <rect class="rail__cab" x="-28" y="-21" width="21" height="10" rx="2" />
+        <rect class="rail__win" x="-24" y="-18" width="13" height="5" rx="1" />
+        <rect class="rail__trim" x="-28" y="-4" width="54" height="2.6" />
+        <rect class="rail__body" x="14" y="-22" width="7" height="11" rx="1.5" />
+        <circle class="rail__lamp" cx="26" cy="-6" r="3.2" />
+        <circle class="rail__wheel" cx="-19" cy="10" r="4" />
+        <circle class="rail__wheel" cx="-6" cy="10" r="4" />
+        <circle class="rail__wheel" cx="7" cy="10" r="4" />
+        <circle class="rail__wheel" cx="20" cy="10" r="4" />
+      </g>
+      <g class="rail__car" data-car="1">
+        <rect class="rail__under" x="-24" y="2" width="48" height="8" rx="2" />
+        <rect class="rail__body" x="-24" y="-12" width="48" height="16" rx="4" />
+        <rect class="rail__roof" x="-24" y="-16" width="48" height="5" rx="2.5" />
+        <rect class="rail__win" x="-19" y="-9" width="10" height="7" rx="1.5" />
+        <rect class="rail__win" x="-5" y="-9" width="10" height="7" rx="1.5" />
+        <rect class="rail__win" x="9" y="-9" width="10" height="7" rx="1.5" />
+        <rect class="rail__trim" x="-24" y="0" width="48" height="2.4" />
+        <circle class="rail__wheel" cx="-15" cy="10" r="3.8" />
+        <circle class="rail__wheel" cx="15" cy="10" r="3.8" />
+      </g>
+      <g class="rail__car" data-car="2">
+        <rect class="rail__under" x="-24" y="2" width="48" height="8" rx="2" />
+        <rect class="rail__body" x="-24" y="-12" width="48" height="16" rx="4" />
+        <rect class="rail__roof" x="-24" y="-16" width="48" height="5" rx="2.5" />
+        <rect class="rail__win" x="-19" y="-9" width="10" height="7" rx="1.5" />
+        <rect class="rail__win" x="-5" y="-9" width="10" height="7" rx="1.5" />
+        <rect class="rail__win" x="9" y="-9" width="10" height="7" rx="1.5" />
+        <rect class="rail__trim" x="-24" y="0" width="48" height="2.4" />
+        <circle class="rail__wheel" cx="-15" cy="10" r="3.8" />
+        <circle class="rail__wheel" cx="15" cy="10" r="3.8" />
+      </g>
+      <g class="rail__car" data-car="3">
+        <rect class="rail__under" x="-24" y="2" width="48" height="8" rx="2" />
+        <rect class="rail__body" x="-24" y="-12" width="48" height="16" rx="4" />
+        <rect class="rail__roof" x="-24" y="-16" width="48" height="5" rx="2.5" />
+        <rect class="rail__win" x="-19" y="-9" width="10" height="7" rx="1.5" />
+        <rect class="rail__win" x="-5" y="-9" width="10" height="7" rx="1.5" />
+        <rect class="rail__win" x="9" y="-9" width="10" height="7" rx="1.5" />
+        <rect class="rail__trim" x="-24" y="0" width="48" height="2.4" />
+        <circle class="rail__wheel" cx="-15" cy="10" r="3.8" />
+        <circle class="rail__wheel" cx="15" cy="10" r="3.8" />
+      </g>
+      <g class="rail__car" data-car="4">
+        <rect class="rail__under" x="-24" y="2" width="48" height="8" rx="2" />
+        <rect class="rail__body" x="-24" y="-12" width="48" height="16" rx="4" />
+        <rect class="rail__roof" x="-24" y="-16" width="48" height="5" rx="2.5" />
+        <rect class="rail__win" x="-19" y="-9" width="10" height="7" rx="1.5" />
+        <rect class="rail__win" x="-5" y="-9" width="10" height="7" rx="1.5" />
+        <rect class="rail__win" x="9" y="-9" width="10" height="7" rx="1.5" />
+        <rect class="rail__trim" x="-24" y="0" width="48" height="2.4" />
+        <circle class="rail__wheel" cx="-15" cy="10" r="3.8" />
+        <circle class="rail__wheel" cx="15" cy="10" r="3.8" />
+      </g>
+      <g class="rail__car" data-car="5">
+        <rect class="rail__under" x="-24" y="2" width="48" height="8" rx="2" />
+        <rect class="rail__body" x="-24" y="-12" width="48" height="16" rx="4" />
+        <rect class="rail__roof" x="-24" y="-16" width="48" height="5" rx="2.5" />
+        <rect class="rail__win" x="-19" y="-9" width="10" height="7" rx="1.5" />
+        <rect class="rail__win" x="-5" y="-9" width="10" height="7" rx="1.5" />
+        <rect class="rail__win" x="9" y="-9" width="10" height="7" rx="1.5" />
+        <rect class="rail__trim" x="-24" y="0" width="48" height="2.4" />
+        <circle class="rail__wheel" cx="-15" cy="10" r="3.8" />
+        <circle class="rail__wheel" cx="15" cy="10" r="3.8" />
+      </g>
+      <g class="rail__car" data-car="6">
+        <rect class="rail__under" x="-24" y="2" width="48" height="8" rx="2" />
+        <rect class="rail__body" x="-24" y="-12" width="48" height="16" rx="4" />
+        <rect class="rail__roof" x="-24" y="-16" width="48" height="5" rx="2.5" />
+        <rect class="rail__win" x="-19" y="-9" width="10" height="7" rx="1.5" />
+        <rect class="rail__win" x="-5" y="-9" width="10" height="7" rx="1.5" />
+        <rect class="rail__win" x="9" y="-9" width="10" height="7" rx="1.5" />
+        <rect class="rail__trim" x="-24" y="0" width="48" height="2.4" />
+        <circle class="rail__wheel" cx="-15" cy="10" r="3.8" />
+        <circle class="rail__wheel" cx="15" cy="10" r="3.8" />
+      </g>
+    </g>
+  </svg>
   <div class="bg-word" data-layer="bg-word" data-word>{path.en}</div>
   <div class="bg-emblem" data-layer="bg-emblem" data-bg-emblem set:html={EMBLEMS[path.id]}></div>
   <div class="bg-grain" data-layer="bg-grain"></div>
-  <div class="bg-film" data-layer="bg-film"></div>
 
   <!-- 角色与道具：同一画布、逐像素对齐 -->
   <div class="char" data-layer="char" data-char data-hand-x={path.hand.x} data-hand-y={path.hand.y}>
+    <!-- 过场屏幕：只在播动作视频时出现（视频背景烘死深色），墙面保持奶油色 -->
+    <div class="bg-base char__screen" data-layer="bg-base"></div>
+    <div class="bg-base bg-base--next char__screen" data-layer="bg-base-next" data-bg-next></div>
     <div class="char__shadow"></div>
     <img
       class="char__img"
       data-char-img
       src={charSrc}
-      alt={`开拓者 · ${path.zh}`}
-      decoding="async"
-      onerror="this.closest('[data-char]')?.classList.add('is-missing')"
-    />
-    <div class="char__silhouette" aria-hidden="true"></div>
-    <img
-      class="char__weapon"
-      data-weapon
-      src={weaponSrc}
       alt=""
       decoding="async"
-      onerror="this.remove()"
     />
+    <video class="char__video" data-char-video="discard" muted playsinline preload="auto" aria-hidden="true"></video>
+    <video class="char__video" data-char-video="pickup" muted playsinline preload="auto" aria-hidden="true"></video>
+    <!-- 收尾蒙版：只盖住角色身后这块屏幕，不遮挡全屏 -->
+    <div class="char__mask" data-char-mask aria-hidden="true">
+      <span class="char__mask__half char__mask__half--top"></span>
+      <span class="char__mask__half char__mask__half--bottom"></span>
+      <span class="char__mask__line"></span>
+    </div>
   </div>
 </div>

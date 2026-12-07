@@ -4,6 +4,7 @@ import InfoCard from '../components/InfoCard.astro';
 import Tabs from '../components/Tabs.astro';
 import { pathById } from '../data/paths';
 import { COLLECTIONS, COLLECTION_LABELS, type CollectionGroup } from '../data/collections';
+import MOMENTS from '../data/copy/moments.json';
 import { getCollection } from 'astro:content';
 
 const path = pathById('elation')!;
@@ -20,14 +21,17 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10);
           {moments.map((m) => (
             <li class="feed__item">
               <span class="feed__date">{fmt(m.data.date)}</span>
-              <p class="feed__text">{m.data.text}</p>
+              <div class="feed__body">
+                <p class="feed__text">{m.data.text}</p>
+                {m.data.image && <img class="feed__img" src={m.data.image} alt="" loading="lazy" decoding="async" />}
+              </div>
             </li>
           ))}
         </ul>
       </section>
 
       <section data-panel="gallery" hidden>
-        <p class="muted">示例：把你的照片放进 public/gallery/，再在这里加 img。</p>
+        <p class="muted">{MOMENTS.galleryNote}</p>
         <div class="gallery">
           {Array.from({ length: 6 }).map((_, i) => (
             <div class={`gallery__cell gallery__cell--${(i % 3) + 1}`} aria-label={`示例图 ${i + 1}`}></div>

@@ -64,11 +64,18 @@ const docTitle = `${page} · ${pageEn} — ${SITE.name}`;
     <PathTag en={path.en} />
     <StarBadge size={96} letter="C" variant="hero" />
 
-    <div id="wipe" class="wipe" transition:persist aria-hidden="true"></div>
+    <!-- 换台蒙版：持久节点，跨页面不重建 -->
+    <div id="tv-mask" class="tv-mask" transition:persist aria-hidden="true">
+      <span class="tv-mask__half tv-mask__half--top"></span>
+      <span class="tv-mask__half tv-mask__half--bottom"></span>
+      <span class="tv-mask__line"></span>
+    </div>
 
     <script>
       import '../scripts/ui';
       import '../scripts/transition';
+      import '../scripts/tapes';
+      import '../scripts/rail';
     </script>
   </body>
 </html>

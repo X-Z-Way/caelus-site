@@ -1,7 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
 import InfoCard from '../../components/InfoCard.astro';
-import Tabs from '../../components/Tabs.astro';
 import { pathById } from '../../data/paths';
 import { localAsset } from '../../lib/asset';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
@@ -33,10 +32,8 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10);
       </article>
     </InfoCard>
 
-    <Tabs items={[
-      { label: '全部', key: 'all', href: localAsset('/blog') },
-      { label: '分类', key: 'category', href: localAsset('/blog') },
-      { label: '关于', key: 'about', href: localAsset('/blog') },
-    ]} active="all" />
+    <div class="backbar">
+      <a class="btn" href={localAsset('/blog')}>← 返回博客列表</a>
+    </div>
   </div>
 </Base>

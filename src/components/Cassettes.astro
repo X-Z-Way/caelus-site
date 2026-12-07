@@ -1,0 +1,54 @@
+---
+/** 磁带堆：位置 / 角度 / 漂移都由 CSS 变量驱动，色板固定，标签色跟随当前页面主色 */
+const TONES: Array<[string, string]> = [
+  ['#f2e6c8', '#d8c49a'],
+  ['#3f6b66', '#274543'],
+  ['#b5482f', '#8a2f1e'],
+  ['#d99a2b', '#b07616'],
+  ['#4a4f57', '#2c3036'],
+  ['#8f6a45', '#6b4a2c'],
+];
+
+const TAPES = [
+  { x: '17%', y: '5%', r: '-14deg', s: 0.9, dx: '2vw', dy: '1.6vh', dr: '3deg', dur: '19s', spin: '2.6s' },
+  { x: '33%', y: '1%', r: '6deg', s: 0.7, dx: '-1.6vw', dy: '2.2vh', dr: '-4deg', dur: '23s', spin: '3.2s' },
+  { x: '62%', y: '5%', r: '-8deg', s: 1.05, dx: '2vw', dy: '-1.4vh', dr: '3deg', dur: '21s', spin: '2.2s' },
+  { x: '84%', y: '14%', r: '12deg', s: 0.8, dx: '-2.2vw', dy: '1.8vh', dr: '-3deg', dur: '26s', spin: '2.9s' },
+  { x: '18%', y: '42%', r: '10deg', s: 0.8, dx: '1.6vw', dy: '-2vh', dr: '4deg', dur: '24s', spin: '3.4s' },
+  { x: '45%', y: '30%', r: '-6deg', s: 0.75, dx: '-1.4vw', dy: '1.6vh', dr: '-3deg', dur: '28s', spin: '2.4s' },
+  { x: '89%', y: '50%', r: '16deg', s: 1.0, dx: '-2vw', dy: '-1.6vh', dr: '3deg', dur: '20s', spin: '2.8s' },
+  { x: '33%', y: '66%', r: '-10deg', s: 0.9, dx: '1.8vw', dy: '1.4vh', dr: '-4deg', dur: '22s', spin: '2.1s' },
+  { x: '67%', y: '74%', r: '-14deg', s: 1.15, dx: '-1.6vw', dy: '-1.8vh', dr: '3deg', dur: '25s', spin: '3.1s' },
+  { x: '18%', y: '80%', r: '8deg', s: 0.85, dx: '1.8vw', dy: '-1.2vh', dr: '-3deg', dur: '27s', spin: '2.7s' },
+  { x: '52%', y: '88%', r: '5deg', s: 0.7, dx: '-1.8vw', dy: '-1.4vh', dr: '4deg', dur: '18s', spin: '3.3s' },
+];
+---
+
+<div class="tapes" data-layer="tapes" aria-hidden="true">
+  {/* 磁条：拖拽时把磁带往原处拉；不拦截鼠标 */}
+  <svg class="tape__bands" aria-hidden="true">
+    {TAPES.map((_, i) => (
+      <g class="tape__band" data-band={i}>
+        <path class="tape__band-base" d="" />
+        <path class="tape__band-shine" d="" />
+      </g>
+    ))}
+  </svg>
+  {TAPES.map((t, i) => (
+    <div class="tape__slot" style={`--x:${t.x};--y:${t.y};`}>
+      <div
+        class="tape"
+        style={`--r:${t.r};--s:${t.s};--dx:${t.dx};--dy:${t.dy};--dr:${t.dr};--dur:${t.dur};--spin:${t.spin};--c1:${TONES[i % TONES.length][0]};--c2:${TONES[i % TONES.length][1]};`}
+      >
+        <div class="tape__body">
+          <span class="tape__label"><i class="tape__side">A</i></span>
+          <span class="tape__win">
+            <span class="tape__reel"></span>
+            <span class="tape__reel"></span>
+          </span>
+          <span class="tape__foot"></span>
+        </div>
+      </div>
+    </div>
+  ))}
+</div>

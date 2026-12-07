@@ -1,55 +1,140 @@
 /**
- * T4 过场 + T6-opt「不等待网络」版本
- * 0–350 丢弃 → 350–700 换页 → 700–1200 拾取 → 1200–1400 收束
+ * 过场（T8 + T9 修复 + T10 背景过渡）
  *
- * 关键改动：导航与图片都在后台进行，时间线按绝对时钟走；
- * 遮罩最多盖住 700ms，不会因为图片/HTML 慢而停在全黑。
+ * 顺序：点击 → 装饰退场 / 丢弃段播放（页面不动）→ loop：换页 + 背景色 500ms 交叉淡入
+ *      + 拾取段 500ms 淡入（丢弃段保持到拾取段到 1 再关掉）→ tail：淡回立绘
  */
 import { navigate } from 'astro:transitions/client';
+import gsap from 'gsap';
+import { CustomEase } from 'gsap/CustomEase';
+import { PATHS } from '../data/paths';
 
 type Target = { id: string; route: string; handX: number; handY: number };
 
-const D = 350;
-const PICK = 500;
-const reduce = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const RATE = 1;
+const FADE_IN = 0.08;
+/** 视频与背景色共用的交叉淡入时长 */
+const XFADE = 0.5;
+const READY_CAP = 1500;
+
+gsap.registerPlugin(CustomEase);
+const EASE = CustomEase.create('zzzSnap', 'M0,0 C0.16,0 0.08,1 1,1');
+
+/** 装饰层：退场方向（进场时反向回到自然值） */
+const DECO_MOVES: Array<{ sel: string; vars: gsap.TweenVars }> = [
+  { sel: '.bg-word', vars: { yPercent: 12 } },
+  { sel: '.bg-emblem', vars: { scale: 0.86 } },
+];
 
 let busy = false;
 let pending: Target | null = null;
-let currentHand = { x: 50, y: 50 };
+/** 排队中的轻过场路由（同页跳转） */
+let pendingLight: string | null = null;
+let tl: gsap.core.Timeline | null = null;
 
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const reduce = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const EASE_OUT = 'cubic-bezier(.16,1,.3,1)';
-const EASE_IN = 'cubic-bezier(.55,0,.85,.35)';
+/* ---------- 换台蒙版：老电视关机 → 亮线 → 开机 ---------- */
+function maskParts(rootSel = '#tv-mask', cls = 'tv-mask') {
+  const root = document.querySelector<HTMLElement>(rootSel);
+  return {
+    top: root?.querySelector<HTMLElement>(`.${cls}__half--top`) ?? null,
+    bottom: root?.querySelector<HTMLElement>(`.${cls}__half--bottom`) ?? null,
+    line: root?.querySelector<HTMLElement>(`.${cls}__line`) ?? null,
+  };
+}
 
-function stageEls() {
+/** 收尾蒙版：只盖住角色身后这块屏幕，不遮挡全屏 */
+const charMaskParts = () => maskParts('[data-char-mask]', 'char__mask');
+
+/** 关机：上下合拢成一条亮线，亮线再收缩成点。全程约 0.38 秒 */
+function maskClose(coverOnly = false, parts = maskParts()): Promise<void> {
+  const { top, bottom, line } = parts;
+  if (!top || !bottom || !line) return Promise.resolve();
+  gsap.killTweensOf([top, bottom, line]);
+  // y 必须清零：CSS 里的 translateY(-101%) 会被 gsap 读成像素位移，和 yPercent 叠加
+  gsap.set(top, { y: 0, yPercent: -101 });
+  gsap.set(bottom, { y: 0, yPercent: 101 });
+  return new Promise((resolve) => {
+    const t = gsap
+      .timeline({ onComplete: () => resolve() })
+      .to([top, bottom], { yPercent: 0, duration: 0.18, ease: 'power2.in' }, 0)
+      .to(line, { opacity: 1, scaleX: 1, duration: 0.1, ease: 'power1.out' }, 0.12)
+      .to(line, { scaleX: 0, duration: 0.16, ease: 'power2.in' }, 0.22);
+    // 排队过场只要屏幕被盖住就能换页
+    if (coverOnly) t.call(() => resolve(), undefined, 0.2);
+  });
+}
+
+/** 开机：亮点展开成亮线，上下拉开 */
+function maskOpen(instant = false, parts = maskParts()) {
+  const { top, bottom, line } = parts;
+  if (!top || !bottom || !line) return;
+  gsap.killTweensOf([top, bottom, line]);
+  if (instant) {
+    gsap.set(top, { y: 0, yPercent: -101 });
+    gsap.set(bottom, { y: 0, yPercent: 101 });
+    gsap.set(line, { opacity: 0, scaleX: 0 });
+    return;
+  }
+  gsap
+    .timeline()
+    .to(line, { opacity: 1, scaleX: 1, duration: 0.12, ease: 'power2.out' }, 0)
+    .to([top, bottom], { yPercent: (i: number) => (i === 0 ? -101 : 101), duration: 0.26, ease: 'power2.out' }, 0.1)
+    .to(line, { opacity: 0, duration: 0.12, ease: 'none' }, 0.3);
+}
+
+function els() {
   const stage = document.getElementById('stage');
   const char = stage?.querySelector<HTMLElement>('[data-char]') ?? null;
   const charImg = stage?.querySelector<HTMLImageElement>('[data-char-img]') ?? null;
-  const weapon = stage?.querySelector<HTMLImageElement>('[data-weapon]') ?? null;
-  const wipe = document.getElementById('wipe');
-  return { stage, char, charImg, weapon, wipe };
+  const discard = document.querySelector<HTMLVideoElement>('[data-char-video="discard"]');
+  const pickup = document.querySelector<HTMLVideoElement>('[data-char-video="pickup"]');
+  const base = document.querySelector<HTMLElement>('.bg-base');
+  const next = document.querySelector<HTMLElement>('.bg-base--next');
+  return { stage, char, charImg, discard, pickup, base, next };
 }
 
-/** 预热一张图，最多等 capMs；超时也继续（不阻塞过场） */
-function warm(src: string, capMs = 250) {
-  return new Promise<void>((resolve) => {
-    let done = false;
-    const finish = () => {
-      if (done) return;
-      done = true;
-      resolve();
-    };
-    const img = new Image();
-    img.src = src;
-    if (typeof img.decode === 'function') {
-      img.decode().then(finish, finish).catch(finish);
-    } else {
-      img.onload = finish;
-      img.onerror = finish;
-    }
-    setTimeout(finish, capMs);
-  });
+function decoEls() {
+  return DECO_MOVES.map((m) => ({
+    el: document.querySelector<HTMLElement>(m.sel),
+    vars: m.vars,
+    opacity: parseFloat(getComputedStyle(document.querySelector(m.sel) ?? document.body).opacity) || 0,
+  })).filter((d) => d.el) as Array<{ el: HTMLElement; vars: gsap.TweenVars; opacity: number }>;
+}
+
+/** 切换时旧界面退场：电视向右平移出去，页签下沉出界面 */
+function exitUI() {
+  const card = document.querySelector<HTMLElement>('.card');
+  const tabs = document.querySelector<HTMLElement>('.tabs, .backbar');
+  if (card) {
+    // cardIn 用了 fill-mode: both，动画结束后仍会盖住内联 transform，必须先关掉
+    card.classList.add('is-dropped');
+    gsap.to(card, { xPercent: 140, duration: 0.55, ease: 'power2.in', overwrite: true });
+  }
+  if (tabs) gsap.to(tabs, { yPercent: 220, duration: 0.5, ease: 'power2.in', overwrite: true });
+}
+
+/** 新界面入场：电视从上方掉下来，页签随后上浮 */
+function enterUI() {
+  const card = document.querySelector<HTMLElement>('.card');
+  const tabs = document.querySelector<HTMLElement>('.tabs, .backbar');
+  if (card) {
+    // 走 GSAP 入场后不再播放 CSS 的 cardIn，否则收尾移除 is-entering 时会重播一次
+    card.classList.add('is-dropped');
+    gsap.fromTo(
+      card,
+      { yPercent: -150 },
+      { yPercent: 0, duration: 0.75, ease: 'bounce.out', overwrite: true, clearProps: 'transform' }
+    );
+  }
+  if (tabs) {
+    gsap.fromTo(
+      tabs,
+      { yPercent: 220 },
+      { yPercent: 0, duration: 0.55, delay: 0.4, ease: 'back.out(1.6)', overwrite: true, clearProps: 'transform' }
+    );
+  }
 }
 
 function assetUrl(path: string) {
@@ -61,261 +146,557 @@ function assetUrl(path: string) {
   return b + clean;
 }
 
-function spawnGhosts(char: HTMLElement, weapon: HTMLImageElement, hand: { x: number; y: number }) {
-  for (let i = 0; i < 3; i++) {
-    const g = document.createElement('img');
-    g.src = weapon.currentSrc || weapon.src;
-    g.alt = '';
-    g.className = 'weapon-ghost';
-    g.style.transformOrigin = `${hand.x}% ${hand.y}%`;
-    char.appendChild(g);
-    g.animate(
-      [
-        { transform: 'translate(0,0) rotate(0deg)', opacity: 0.55, offset: 0 },
-        { transform: 'translate(-2%,-6%) rotate(20deg)', opacity: 0.4, offset: 0.2 },
-        { transform: 'translate(38%,60vh) rotate(70deg)', opacity: 0, offset: 1 },
-      ],
-      { duration: D, delay: 40 * (i + 1), easing: EASE_IN, fill: 'both' }
-    ).finished.finally(() => g.remove());
+function clearDecorations() {
+  gsap.set(DECO_MOVES.map((m) => m.sel), { clearProps: 'transform,opacity' });
+}
+
+function clearBases() {
+  const { base, next } = els();
+  if (base) {
+    base.style.removeProperty('--bg-from');
+    base.style.removeProperty('--bg-to');
+    base.style.transition = '';
+  }
+  if (next) {
+    next.style.removeProperty('--bg-from');
+    next.style.removeProperty('--bg-to');
+    next.style.opacity = '0';
   }
 }
 
-function burst(char: HTMLElement, hand: { x: number; y: number }) {
-  const ring = document.createElement('span');
-  ring.className = 'impact-ring';
-  ring.style.left = `${hand.x}%`;
-  ring.style.top = `${hand.y}%`;
-  char.appendChild(ring);
-  ring
-    .animate(
-      [
-        { transform: 'translate(-50%,-50%) scale(.25)', opacity: 1 },
-        { transform: 'translate(-50%,-50%) scale(2.4)', opacity: 0 },
-      ],
-      { duration: 520, easing: EASE_OUT }
-    )
-    .finished.finally(() => ring.remove());
-
-  for (let i = 0; i < 8; i++) {
-    const a = (Math.PI * 2 * i) / 8 + Math.random() * 0.4;
-    const dist = 90 + Math.random() * 70;
-    const s = document.createElement('span');
-    s.className = 'spark';
-    s.style.left = `${hand.x}%`;
-    s.style.top = `${hand.y}%`;
-    char.appendChild(s);
-    s.animate(
-      [
-        { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 },
-        {
-          transform: `translate(-50%,-50%) translate(${Math.cos(a) * dist}px, ${Math.sin(a) * dist}px) scale(.2)`,
-          opacity: 0,
-        },
-      ],
-      { duration: 460 + Math.random() * 120, easing: EASE_OUT }
-    ).finished.finally(() => s.remove());
+function resetVisualState() {
+  const { charImg, discard, pickup } = els();
+  if (charImg) charImg.style.opacity = '1';
+  for (const v of [discard, pickup]) {
+    if (!v) continue;
+    v.style.opacity = '0';
+    v.classList.remove('is-on');
+    try {
+      v.pause();
+    } catch {
+      /* 忽略 */
+    }
   }
+  clearDecorations();
+  clearBases();
+  maskOpen(true);
+  maskOpen(true, charMaskParts());
+  document.body.classList.remove('is-transitioning');
+  document.body.classList.remove('is-entering');
+  document.querySelector('[data-char]')?.classList.remove('is-cinema', 'is-pending', 'is-missing');
 }
 
-/** 换图：没解码完就先显示 CSS 剪影，解码完再显形 */
-function applyImages(char: HTMLElement, cImg: HTMLImageElement, wpn: HTMLImageElement | null, newChar: string, newWeapon: string) {
-  cImg.src = newChar;
-  cImg.style.opacity = '1';
-  if (!(cImg.complete && cImg.naturalWidth > 0)) {
-    cImg.style.opacity = '0';
-    char.classList.add('is-pending');
-    const clear = () => {
-      cImg.style.opacity = '1';
-      char.classList.remove('is-pending');
+function hardNav(route: string) {
+  resetVisualState();
+  window.location.href = route;
+}
+
+async function ensureVideo(v: HTMLVideoElement, src: string, cap = READY_CAP): Promise<boolean> {
+  if (v.getAttribute('src') !== src) {
+    v.setAttribute('src', src);
+    try {
+      v.load();
+    } catch {
+      /* 忽略 */
+    }
+  }
+  if (v.readyState >= 2) return true;
+  return new Promise<boolean>((resolve) => {
+    const done = (ok: boolean) => {
+      clearTimeout(timer);
+      v.removeEventListener('canplay', okHandler);
+      v.removeEventListener('loadeddata', okHandler);
+      v.removeEventListener('error', errHandler);
+      resolve(ok);
     };
-    cImg.decode().then(clear, clear).catch(clear);
-    setTimeout(clear, 8000);
-  } else {
-    char.classList.remove('is-pending');
+    const okHandler = () => done(true);
+    const errHandler = () => done(false);
+    const timer = setTimeout(() => done(false), cap);
+    v.addEventListener('canplay', okHandler, { once: true });
+    v.addEventListener('loadeddata', okHandler, { once: true });
+    v.addEventListener('error', errHandler, { once: true });
+  });
+}
+
+function playClip(v: HTMLVideoElement, from = 0) {
+  try {
+    v.currentTime = from;
+    v.playbackRate = RATE;
+    v.muted = true;
+    v.play().catch(() => undefined);
+  } catch {
+    /* 忽略 */
+  }
+}
+
+/** 把视频定位到末帧（丢弃片段末帧 = 丢掉道具后的中性姿势），返回是否成功 */
+function seekToEnd(v: HTMLVideoElement): Promise<boolean> {
+  return new Promise((resolve) => {
+    const dur = v.duration;
+    if (!isFinite(dur) || dur <= 0) {
+      resolve(false);
+      return;
+    }
+    let settled = false;
+    const finish = (ok: boolean) => {
+      if (settled) return;
+      settled = true;
+      v.removeEventListener('seeked', onSeeked);
+      clearTimeout(timer);
+      resolve(ok);
+    };
+    const onSeeked = () => finish(true);
+    const timer = setTimeout(() => finish(false), 400);
+    v.addEventListener('seeked', onSeeked, { once: true });
+    try {
+      v.currentTime = Math.max(0, dur - 0.08);
+    } catch {
+      finish(false);
+    }
+  });
+}
+
+/** 导航串行化：连续点击时 Astro 会中止同时发起的第二次导航，这里排队依次执行 */
+let navQueue: Promise<void> = Promise.resolve();
+
+function startNavigate(target: Target, light = false): Promise<void> {
+  const doNav = async () => {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const loaded = new Promise<void>((res) => {
+          document.addEventListener('astro:page-load', () => res(), { once: true });
+        });
+        await navigate(target.route);
+        await Promise.race([loaded, new Promise((r) => setTimeout(r, 1200))]);
+        return;
+      } catch {
+        // 被 Astro 中止（通常是有导航在途）：等一下再试一次
+        await new Promise((r) => setTimeout(r, 150));
+      }
+    }
+    throw new Error('导航失败');
+  };
+  // 前一次导航失败也要继续排下一次
+  const chained = navQueue.then(doNav, doNav);
+  navQueue = chained.then(
+    () => undefined,
+    () => undefined
+  );
+  return chained.then(() => {
+    const { stage } = els();
+    if (stage) stage.dataset.path = target.id;
+    // R4：Astro 换页会重写 body 的 class，这里补回过场类
+    // 轻过场没有深色屏幕，不加 is-transitioning（它会把墙面上的文字临时换成浅色）
+    if (!light) document.body.classList.add('is-transitioning');
+    document.body.classList.add('is-entering');
+    enterUI();
+  });
+}
+
+/** 换立绘：src + alt + 预热解码（正常过场与 reduced-motion 共用） */
+function swapChar(target: Target) {
+  const { charImg } = els();
+  if (!charImg) return;
+  charImg.src = assetUrl(`/assets/paths/${target.id}/char.webp`);
+  // 舞台层是 aria-hidden 的装饰，alt 留空
+  charImg.alt = '';
+  charImg.decode().catch(() => undefined);
+}
+
+/** T10 钩子：背景色 + 装饰进场都挂在这里 */
+function onLoopPoint() {
+  /* 目前由时间线内的补间完成，保留空实现给后续扩展 */
+}
+
+async function runVideo(target: Target, opts: { skipDrop?: boolean }): Promise<void> {
+  const { char, charImg, discard, pickup, base, next } = els();
+  if (!char || !charImg || !discard || !pickup) throw new Error('stage/video 缺失');
+
+  const curId = document.body.dataset.path ?? 'destruction';
+  const discardSrc = assetUrl(`/assets/paths/${curId}/discard.mp4`);
+  const pickupSrc = assetUrl(`/assets/paths/${target.id}/pickup.mp4`);
+  const newDiscardSrc = assetUrl(`/assets/paths/${target.id}/discard.mp4`);
+  const targetPath = PATHS.find((p) => p.id === target.id);
+
+  document.body.classList.add('is-transitioning');
+  char.classList.add('is-cinema');
+  // 旧界面立刻退场（排队过场时上一轮已经退过，跳过避免打架）
+  if (!opts.skipDrop) exitUI();
+
+  // 丢弃段必须先就绪（它决定动作能否立刻开播）；拾取段不阻塞开播，循环点前准备好即可
+  const okDiscard = opts.skipDrop ? true : await ensureVideo(discard, discardSrc);
+  if (!okDiscard && !opts.skipDrop) throw new Error('丢弃段未就绪');
+  const pickupReady = ensureVideo(pickup, pickupSrc);
+
+  // 快速连点跳过丢弃段：把丢弃段定位到末帧（中性姿势）再当拾取段的底。
+  // 不定位的话它会停在第 0 帧（当前页面的结束姿势），旧姿势会短暂露出来。
+  let showDiscard = true;
+  if (opts.skipDrop) {
+    const ok = await ensureVideo(discard, discardSrc);
+    showDiscard = ok && (await seekToEnd(discard));
   }
 
-  if (wpn) {
-    wpn.src = newWeapon;
-    wpn.style.opacity = '1';
+  const dDur = Math.max(0.3, (Number.isFinite(discard.duration) ? discard.duration : 1.45) / RATE);
+  const pDur = Math.max(0.3, (Number.isFinite(pickup.duration) ? pickup.duration : 1.5) / RATE);
+  const loopAt = opts.skipDrop ? 0 : FADE_IN + dDur;
+  // 换台蒙版盖住循环点的换页；拾取段等蒙版拉开后再播，整段动作都看得见
+  const maskCloseAt = opts.skipDrop ? -1 : Math.max(0, loopAt - 0.2);
+  const maskOpenAt = loopAt + 0.12;
+  const pickupAt = maskOpenAt + 0.32;
+  const tailAt = pickupAt + pDur + 0.1;
+
+  // 冻结旧底色：把当前计算值写成 .bg-base 自己的内联变量并关掉过渡
+  if (base) {
+    const cs = getComputedStyle(base);
+    base.style.transition = 'none';
+    base.style.setProperty('--bg-from', cs.getPropertyValue('--bg-from').trim() || '#0b0d10');
+    base.style.setProperty('--bg-to', cs.getPropertyValue('--bg-to').trim() || '#0b0d10');
   }
+
+  const decos = decoEls();
+
+  gsap.set([discard, pickup], { opacity: 0 });
+  // 暗房层盖住墙面：过场视频的背景是烘死的深色，必须在同色底上播
+  if (base) gsap.to(base, { opacity: 1, duration: 0.1, ease: 'power1.out', overwrite: true });
+  // 清掉上一条时间线收尾时留下的淡入补间：连点时它会继续把立绘拉回 1，
+  // 盖住本次过场写下的隐藏
+  gsap.killTweensOf(charImg);
+  gsap.set(charImg, { opacity: 1 });
+
+  await new Promise<void>((resolve, reject) => {
+    const timeline = gsap.timeline({
+      paused: true,
+      defaults: { ease: EASE },
+      onComplete: () => resolve(),
+      onInterrupt: () => reject(new Error('timeline killed')),
+    });
+    tl = timeline;
+
+    timeline
+      .addLabel('start', 0)
+      .to(discard, { opacity: showDiscard ? 1 : 0, duration: opts.skipDrop ? 0.01 : FADE_IN, ease: 'none' }, 0)
+      .set(charImg, { opacity: showDiscard ? 0 : 1 }, opts.skipDrop ? 0 : FADE_IN * 0.9);
+
+    // 装饰退场：0–320ms，错峰 40ms（排队过场 skipDrop 时跳过，避免退场/进场打架抖动）
+    if (!opts.skipDrop) {
+      decos.forEach((d, i) => {
+        timeline.to(
+          d.el,
+          { ...d.vars, opacity: 0, duration: 0.28, ease: 'power2.in' },
+          i * 0.04
+        );
+      });
+    }
+
+    if (!opts.skipDrop) timeline.call(() => playClip(discard), undefined, 0.02);
+
+    // ---------- 换台蒙版：循环点前合拢，换页后拉开 ----------
+    if (!opts.skipDrop) {
+      timeline.call(() => { maskClose().catch(() => undefined); }, undefined, maskCloseAt);
+    }
+    timeline.call(() => { maskOpen(); }, undefined, maskOpenAt);
+
+    // ---------- 循环点 ----------
+    timeline.addLabel('loop', loopAt).call(
+      () => {
+        // R4：换页后内容入场动画由 is-entering 触发（换页会重写 body class，startNavigate 里会补回）
+        document.body.classList.add('is-entering');
+        swapChar(target);
+
+        startNavigate(target).catch(() => hardNav(target.route));
+
+        // 拾取段：循环点前准备好就开播；没准备好就跳过，由收尾淡回立绘
+        pickupReady
+          .then((ok) => { if (ok) playClip(pickup, 0); })
+          .catch(() => undefined);
+        if (next && targetPath) {
+          next.style.setProperty('--bg-from', targetPath.bgFrom);
+          next.style.setProperty('--bg-to', targetPath.bgTo);
+          gsap.fromTo(
+            next,
+            { opacity: 0 },
+            { opacity: 1, duration: XFADE, ease: 'power2.inOut', overwrite: true }
+          );
+        }
+        onLoopPoint();
+      },
+      undefined,
+      loopAt
+    );
+
+    timeline
+      .to(pickup, { opacity: 1, duration: XFADE, ease: 'power2.inOut' }, pickupAt)
+      .set(discard, { opacity: 0 }, pickupAt + XFADE);
+
+    // 装饰进场：循环点后 0–650ms，错峰 60ms
+    decos.forEach((d, i) => {
+      timeline.to(
+        d.el,
+        {
+          xPercent: 0,
+          yPercent: 0,
+          scale: 1,
+          opacity: d.opacity,
+          duration: 0.45,
+          ease: 'power2.out',
+        },
+        loopAt + 0.05 + i * 0.06
+      );
+    });
+
+    // ---------- 收尾：只在角色身后的屏幕里合一次蒙版，把「深色屏幕 → 奶油墙面」换在幕后 ----------
+    const imgReady = () => {
+      if (charImg.complete && charImg.naturalWidth > 0) return Promise.resolve();
+      return new Promise<void>((res) => {
+        const timer = setTimeout(res, 1200);
+        const done = () => {
+          clearTimeout(timer);
+          res();
+        };
+        charImg.addEventListener('load', done, { once: true });
+        charImg.addEventListener('error', done, { once: true });
+      });
+    };
+
+    timeline.addLabel('tail', tailAt).call(
+      () => {
+        // 排队过场开始后，上一条时间线的收尾不能再动画面
+        if (tl !== timeline) return;
+        maskClose(false, charMaskParts())
+          .then(imgReady)
+          .then(() => {
+            if (tl !== timeline) return;
+            // 幕后瞬间切换：视频收起、立绘就位、深色屏幕消失、墙面文字换回深色
+            gsap.killTweensOf([charImg, pickup]);
+            gsap.set(pickup, { opacity: 0 });
+            gsap.set(charImg, { opacity: 1 });
+            const dark = [base, next].filter(Boolean) as HTMLElement[];
+            if (dark.length) gsap.set(dark, { opacity: 0 });
+            clearBases();
+            clearDecorations();
+            document.body.classList.remove('is-entering');
+            char.classList.remove('is-cinema');
+            ensureVideo(discard, newDiscardSrc).catch(() => undefined);
+            try {
+              pickup.removeAttribute('src');
+              pickup.load();
+            } catch {
+              /* 忽略 */
+            }
+            // 只在角色身后这块屏幕拉开蒙版，墙面其余部分不动
+            maskOpen(false, charMaskParts());
+            // 墙面文字随蒙版拉开一起换回深色（CSS 里有 200ms 过渡）
+            document.body.classList.remove('is-transitioning');
+          })
+          .catch(() => undefined);
+      },
+      undefined,
+      tailAt
+    );
+
+    // 等收尾蒙版合拢（约 0.38s）+ 拉开（约 0.42s）走完再结束这条时间线
+    timeline.to({}, { duration: 0.01 }, tailAt + 0.95);
+
+    timeline.play(0);
+  }).finally(() => {
+    tl = null;
+  });
 }
 
 export async function playTransition(target: Target, opts: { skipDrop?: boolean } = {}) {
-  if (reduce()) {
-    await navigate(target.route);
-    return;
-  }
   if (busy) {
     pending = target;
+    pendingLight = null;
+    tl?.progress(1);
     return;
   }
-  busy = true;
-  document.body.classList.add('is-transitioning');
-
-  const { stage, char, charImg, weapon, wipe } = stageEls();
-  if (!stage || !char || !charImg) {
-    busy = false;
+  if (reduce()) {
     await navigate(target.route);
+    swapChar(target);
     return;
   }
 
-  const newChar = assetUrl(`/assets/paths/${target.id}/char.webp`);
-  const newWeapon = assetUrl(`/assets/paths/${target.id}/weapon.webp`);
-
-  const started = performance.now();
-  const at = async (ms: number) => {
-    const left = started + ms - performance.now();
-    if (left > 0) await wait(left);
-  };
-
+  busy = true;
   try {
-    /* ---------- 0–350ms 丢弃 ---------- */
-    if (!opts.skipDrop) {
-      charImg.classList.add('is-silhouette');
-      if (weapon) {
-        weapon.style.opacity = '1';
-        weapon.style.transformOrigin = `${currentHand.x}% ${currentHand.y}%`;
-        spawnGhosts(char, weapon, currentHand);
-        weapon.animate(
-          [
-            { transform: 'translate(0,0) rotate(0deg)', opacity: 0, offset: 0 },
-            { transform: 'translate(0,0) rotate(0deg)', opacity: 1, offset: 0.12 },
-            { transform: 'translate(-2%,-6%) rotate(20deg)', opacity: 1, offset: 0.3 },
-            { transform: 'translate(38%,60vh) rotate(70deg)', opacity: 0, offset: 1 },
-          ],
-          { duration: D, easing: EASE_IN, fill: 'both' }
-        );
-      }
-      wipe?.animate(
-        [
-          { transform: 'translateX(-110%) skewX(-12deg)', opacity: 0, offset: 0 },
-          { transform: 'translateX(-110%) skewX(-12deg)', opacity: 1, offset: 0.02 },
-          { transform: 'translateX(0%) skewX(-12deg)', opacity: 1, offset: 0.88 },
-          { transform: 'translateX(0%) skewX(-12deg)', opacity: 1, offset: 1 },
-        ],
-        { duration: D, easing: EASE_IN, fill: 'both' }
-      );
-    } else {
-      charImg.classList.add('is-silhouette');
-      wipe?.animate(
-        [
-          { transform: 'translateX(-110%) skewX(-12deg)', opacity: 1 },
-          { transform: 'translateX(0%) skewX(-12deg)', opacity: 1 },
-        ],
-        { duration: 260, easing: EASE_IN, fill: 'both' }
-      );
-    }
-
-    await at(D);
-
-    /* ---------- 350ms：导航与预热都在后台跑，最多等 250ms ---------- */
-    const navDone = (async () => {
-      const loaded = new Promise<void>((res) => {
-        document.addEventListener('astro:page-load', () => res(), { once: true });
-      });
-      try {
-        await navigate(target.route);
-        await loaded;
-      } catch {
-        /* 导航失败也不中断时间线 */
-      }
-      const fresh = stageEls();
-      if (fresh.stage) fresh.stage.dataset.path = target.id;
-      currentHand = { x: target.handX, y: target.handY };
-    })();
-
-    await Promise.race([navDone, wait(250)]);
-
-    // 图片地址是已知的：不等 HTML，先把图换上（剪影/占位遮住空档）
-    const current = stageEls();
-    applyImages(current.char ?? char, current.charImg ?? charImg, current.weapon ?? weapon, newChar, newWeapon);
-
-    /* ---------- 700ms：遮罩扫出（不等导航） ---------- */
-    await at(700);
-    const wipeNow = stageEls().wipe ?? wipe;
-    wipeNow?.animate(
-      [
-        { transform: 'translateX(0%) skewX(-12deg)', opacity: 1 },
-        { transform: 'translateX(110%) skewX(-12deg)', opacity: 0 },
-      ],
-      { duration: D, easing: EASE_OUT, fill: 'both' }
-    );
-
-    const wpn = stageEls().weapon ?? weapon;
-    if (wpn) {
-      const fly = wpn.animate(
-        [
-          { transform: 'translate(110%, 46vh) rotate(-70deg) scale(1.35)', opacity: 1, offset: 0 },
-          { transform: 'translate(40%, 16vh) rotate(-24deg) scale(1.18)', opacity: 1, offset: 0.55 },
-          { transform: 'translate(0%, 0%) rotate(0deg) scale(1)', opacity: 1, offset: 1 },
-        ],
-        { duration: PICK, easing: EASE_OUT, fill: 'both' }
-      );
-      burst(stageEls().char ?? char, { x: target.handX, y: target.handY });
-      fly.finished.finally(() => {
-        wpn.getAnimations().forEach((a) => a.cancel());
-        wpn.style.opacity = '0';
-      });
-    }
-
-    /* ---------- 1200ms：剪影还原 + 卡片逐行入场 ---------- */
-    await at(1200);
-    const revealChar = () => (stageEls().charImg ?? charImg).classList.remove('is-silhouette');
-    const img = stageEls().charImg ?? charImg;
-    if (img.complete && img.naturalWidth > 0) {
-      revealChar();
-    } else {
-      img.addEventListener('load', revealChar, { once: true });
-      img.addEventListener('error', revealChar, { once: true });
-      setTimeout(revealChar, 1200);
-    }
-
-    document.body.classList.add('is-entering');
-    await at(1400);
-    document.body.classList.remove('is-entering');
-
-    wipeNow?.getAnimations().forEach((a) => a.cancel());
-    if (wipeNow) wipeNow.style.opacity = '0';
-
-    // 兜底：导航若还没完成，等它完成后清理（不阻塞 UI）
-    navDone.finally(() => {
-      document.body.classList.remove('is-transitioning');
-    });
+    // 正常过场：先开播人物动作，蒙版留到换页那一刻；排队过场循环点在 0，必须先合拢
+    if (opts.skipDrop) await maskClose(true);
+    await runVideo(target, opts);
+  } catch {
+    hardNav(target.route);
+    return;
   } finally {
-    document.body.classList.remove('is-transitioning');
     busy = false;
-    if (pending) {
-      const next = pending;
-      pending = null;
-      playTransition(next, { skipDrop: true });
-    }
+  }
+
+  if (pending) {
+    const next = pending;
+    pending = null;
+    playTransition(next, { skipDrop: true });
+  } else if (pendingLight) {
+    const route = pendingLight;
+    pendingLight = null;
+    playLight(route);
   }
 }
 
-/* ---------- 点击拦截 ---------- */
-document.addEventListener('click', (e) => {
-  const link = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[data-path-id]');
-  if (!link) return;
-  const id = link.dataset.pathId ?? '';
-  if (link.getAttribute('aria-current') === 'page') {
-    e.preventDefault();
+/* ---------- 目标解析：任何站内页面链接都能算出目标页面 ---------- */
+/** 不在 PATHS 里的页面归属 */
+const EXTRA_ROUTES: Record<string, string> = { '/search': 'harmony' };
+
+function normalizePath(pathname: string): string {
+  const prefix = (import.meta.env.BASE_URL ?? '/').toString().replace(/\/+$/, '');
+  let p = pathname;
+  if (prefix && p.startsWith(prefix)) p = p.slice(prefix.length) || '/';
+  if (!p.startsWith('/')) p = '/' + p;
+  if (p.length > 1) p = p.replace(/\/+$/, '');
+  return p;
+}
+
+function resolveTarget(link: HTMLAnchorElement): (Target & { samePath: boolean }) | null {
+  if (!link.href) return null;
+  let url: URL;
+  try {
+    url = new URL(link.href, window.location.href);
+  } catch {
+    return null;
+  }
+  if (url.origin !== window.location.origin) return null;
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+
+  const p = normalizePath(url.pathname);
+  // 只接管页面：带扩展名的（rss.xml、json、图片）与编辑台不走过场
+  if (/\.[a-z0-9]+$/i.test(p)) return null;
+  if (p === '/admin' || p.startsWith('/admin/')) return null;
+  // 同一页面（分类/标签筛选、锚点）交给 Astro 自己跳
+  if (p === normalizePath(window.location.pathname)) return null;
+
+  const id = EXTRA_ROUTES[p] ?? PATHS.find((x) => p === x.route || p.startsWith(x.route + '/'))?.id;
+  const def = PATHS.find((x) => x.id === id);
+  if (!def) return null;
+
+  const curId = document.body.dataset.path ?? 'destruction';
+  return {
+    id: def.id,
+    route: url.pathname + url.search,
+    handX: def.hand.x,
+    handY: def.hand.y,
+    samePath: def.id === curId,
+  };
+}
+
+/** 轻过场：目标与当前同属一个页面（列表 ↔ 详情）时不播人物动作，只合蒙版换页 */
+async function playLight(route: string) {
+  if (busy) {
+    pendingLight = route;
+    pending = null;
     return;
   }
-  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || (e as MouseEvent).button !== 0) return;
+  if (reduce()) {
+    try {
+      await navigate(route);
+    } catch {
+      hardNav(route);
+    }
+    return;
+  }
+
+  busy = true;
+  try {
+    exitUI();
+    await maskClose();
+    const curId = document.body.dataset.path ?? 'destruction';
+    await startNavigate({ id: curId, route, handX: 50, handY: 50 }, true);
+    maskOpen();
+  } catch {
+    hardNav(route);
+    return;
+  } finally {
+    busy = false;
+  }
+
+  if (pending) {
+    const next = pending;
+    pending = null;
+    playTransition(next, { skipDrop: true });
+  } else if (pendingLight) {
+    const r = pendingLight;
+    pendingLight = null;
+    playLight(r);
+  }
+}
+
+/* ---------- 点击拦截：捕获阶段，抢在 Astro 路由之前 ---------- */
+function onClickCapture(e: MouseEvent) {
+  const link = (e.target as HTMLElement)?.closest?.('a') as HTMLAnchorElement | null;
+  if (!link) return;
+  if (link.hasAttribute('data-astro-reload') || link.hasAttribute('download')) return;
+  if (link.target && link.target !== '_self') return;
+
+  if (link.getAttribute('aria-current') === 'page') {
+    e.preventDefault();
+    e.stopPropagation();
+    return;
+  }
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+
+  const target = resolveTarget(link);
+  if (!target) return;
+
   e.preventDefault();
-  playTransition({
-    id,
-    route: new URL(link.href).pathname,
-    handX: Number(link.dataset.handX ?? 50),
-    handY: Number(link.dataset.handY ?? 50),
-  });
-});
+  e.stopPropagation();
 
-/* 记录当前命途的手部锚点，供下一次「丢弃」使用 */
-document.addEventListener('astro:page-load', () => {
-  const cur = document.querySelector<HTMLAnchorElement>('a[data-path-id][aria-current="page"]');
-  if (cur) currentHand = { x: Number(cur.dataset.handX ?? 50), y: Number(cur.dataset.handY ?? 50) };
-});
+  // 旋钮转动：换页后 DOM 会重建，所以旋转在换页之前跑完
+  if (link.dataset.pathId) link.classList.add('is-turning');
 
-/* 供自动化测试探测：模块已加载、点击拦截已就绪 */
+  if (target.samePath) playLight(target.route);
+  else playTransition(target);
+}
+
+window.addEventListener('click', onClickCapture, { capture: true });
+
+/* ---------- 常驻丢弃段 ---------- */
+function primeDiscard() {
+  // 过场进行中不要给丢弃段换源：它此刻正给拾取段当底，换源会让目标页面的丢弃片段
+  // 第 0 帧（已经拿着新道具的结束帧）在拾取动画之前就露出来。
+  // 新页面的丢弃片段由过场收尾的 ensureVideo(discard, newDiscardSrc) 负责加载。
+  if (busy) return;
+  const { discard } = els();
+  if (!discard) return;
+  const id = document.body.dataset.path ?? 'destruction';
+  ensureVideo(discard, assetUrl(`/assets/paths/${id}/discard.mp4`), 4000).catch(() => undefined);
+}
+
+document.addEventListener('astro:page-load', primeDiscard);
+if (document.readyState === 'complete') primeDiscard();
+else window.addEventListener('load', primeDiscard, { once: true });
+
+/* ---------- 预热拾取段与立绘 ---------- */
+function prefetchTarget(link: HTMLAnchorElement | null) {
+  if (!link) return;
+  const t = resolveTarget(link);
+  // 同页跳转走轻过场，不需要人物素材
+  if (!t || t.samePath) return;
+  const id = t.id;
+  fetch(assetUrl(`/assets/paths/${id}/pickup.mp4`), { cache: 'force-cache' }).catch(() => undefined);
+  fetch(assetUrl(`/assets/paths/${id}/char.webp`), { cache: 'force-cache' }).catch(() => undefined);
+}
+
+document.addEventListener(
+  'pointerenter',
+  (e) => prefetchTarget((e.target as HTMLElement)?.closest?.('a') as HTMLAnchorElement | null),
+  true
+);
+
+document.addEventListener('focusin', (e) =>
+  prefetchTarget((e.target as HTMLElement)?.closest?.('a') as HTMLAnchorElement | null)
+);
+
+/* ---------- 供自动化测试探测 ---------- */
 (window as unknown as { __t6optReady?: boolean }).__t6optReady = true;
+(window as unknown as {
+  __t8?: { busy: () => boolean; hasTl: () => boolean; ease: (t: number) => number };
+}).__t8 = {
+  busy: () => busy,
+  hasTl: () => !!tl,
+  ease: (t: number) => EASE(t),
+};

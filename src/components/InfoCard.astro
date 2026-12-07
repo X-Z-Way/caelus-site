@@ -3,7 +3,7 @@ import type { PathDef } from '../data/paths';
 
 interface Props {
   path: PathDef;
-  /** 页面名（大标题），默认用命途名 */
+  /** 页面名（大标题），默认用页面名 */
   title?: string;
   titleEn?: string;
   infoLabel?: string;
@@ -17,7 +17,7 @@ const {
   path,
   title = path.zh,
   titleEn = path.en,
-  infoLabel = 'AGENT INFO',
+  infoLabel = 'PAGE INFO',
   stars = 5,
   note,
   wide = false,
@@ -33,8 +33,8 @@ const {
   </div>
 
   <div class="card__pathRow">
-    <span class="card__pathPill">{path.zh}</span>
-    <span class="card__pathMeta">{path.en} / {path.element}</span>
+    <span class="card__pathPill">{path.page}</span>
+    <span class="card__pathMeta">{path.en}</span>
   </div>
 
   <div class="card__stars" aria-label={`完成度 ${stars}/5`}>
@@ -49,8 +49,4 @@ const {
     <slot />
   </div>
 
-  <div class="card__foot">
-    <span class="card__footKey">终结技</span>
-    <span class="card__footVal">{note ?? path.ultimate}</span>
-  </div>
 </section>

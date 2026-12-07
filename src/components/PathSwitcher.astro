@@ -10,7 +10,7 @@ interface Props {
 const { current } = Astro.props;
 ---
 
-<nav class="switcher" aria-label="命途切换">
+<nav class="switcher" aria-label="页面切换">
   {PATHS.map((p) => (
     <a
       class={`switcher__item${p.id === current ? ' is-current' : ''}`}
@@ -18,13 +18,19 @@ const { current } = Astro.props;
       data-path-id={p.id}
       data-hand-x={p.hand.x}
       data-hand-y={p.hand.y}
-      aria-label={`命途·${p.zh}`}
+      aria-label={p.page}
       aria-current={p.id === current ? 'page' : undefined}
     >
-      <span class="switcher__disc">
-        <span class="switcher__emblem" set:html={EMBLEMS[p.id]} />
+      <span class="knob" aria-hidden="true">
+        <span class="knob__ticks"></span>
+        <span class="knob__ring">
+          <span class="knob__dial">
+            <span class="knob__pointer"></span>
+            <span class="switcher__emblem" set:html={EMBLEMS[p.id]} />
+          </span>
+        </span>
       </span>
-      <span class="switcher__zh">{p.zh}</span>
+      <span class="switcher__zh">{p.page}</span>
     </a>
   ))}
 </nav>

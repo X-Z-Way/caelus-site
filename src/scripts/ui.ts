@@ -1,5 +1,5 @@
 import { EMBLEMS } from '../lib/emblems';
-import { PATHS, charPath, weaponPath } from '../data/paths';
+import { PATHS, charPath } from '../data/paths';
 import { asset } from '../lib/asset';
 
 /// <reference types="astro/client" />
@@ -112,7 +112,7 @@ function initTabs() {
   });
 }
 
-/* ---------- 命途主题同步（切页后把新命途写回 <html>） ---------- */
+/* ---------- 页面主题同步（切页后把新页面写回 <html>） ---------- */
 function syncPath() {
   const body = document.body;
   const id = body.dataset.path;
@@ -133,10 +133,111 @@ function syncPath() {
   }
 }
 
+/* ---------- 老式电视机：套壳 + 雪花屏 + 轻微故障 ---------- */
+function glitchOnce(card: HTMLElement) {
+  if (reduced()) return;
+  card.classList.add('is-glitch');
+  window.setTimeout(() => card.classList.remove('is-glitch'), 260);
+}
+
+function startSnow(canvas: HTMLCanvasElement, card: HTMLElement) {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const w = canvas.width;
+  const h = canvas.height;
+  const img = ctx.createImageData(w, h);
+  const data = img.data;
+  let raf = 0;
+  let last = 0;
+
+  // 每 6–10 秒抖一下，模拟信号轻微不稳
+  const tick = window.setInterval(() => {
+    if (!card.isConnected) {
+      clearInterval(tick);
+      return;
+    }
+    glitchOnce(card);
+  }, 6400 + Math.random() * 3600);
+
+  const draw = (t: number) => {
+    if (!canvas.isConnected) {
+      cancelAnimationFrame(raf);
+      clearInterval(tick);
+      return;
+    }
+    raf = requestAnimationFrame(draw);
+    if (reduced() || t - last < 84) return; // 约 12fps，肉眼够用且省性能
+    last = t;
+    for (let i = 0; i < data.length; i += 4) {
+      const v = (Math.random() * 255) | 0;
+      data[i] = v;
+      data[i + 1] = v;
+      data[i + 2] = v;
+      data[i + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+  };
+  raf = requestAnimationFrame(draw);
+}
+
+function initTV() {
+  // 移动端保持原来的底部面板，不套电视外壳
+  if (!window.matchMedia('(min-width: 768px)').matches) return;
+  const curId = document.body.dataset.path ?? '';
+  const ch = Math.max(1, PATHS.findIndex((p) => p.id === curId) + 1);
+
+  document.querySelectorAll<HTMLElement>('.card').forEach((card) => {
+    if (card.dataset.tv === '1') return;
+    card.dataset.tv = '1';
+
+    const screen = document.createElement('div');
+    screen.className = 'tv__screen';
+    while (card.firstChild) screen.appendChild(card.firstChild);
+    card.appendChild(screen);
+
+    const snow = document.createElement('canvas');
+    snow.className = 'tv__snow';
+    snow.width = 320;
+    snow.height = 180;
+    snow.setAttribute('aria-hidden', 'true');
+
+    const glass = document.createElement('div');
+    glass.className = 'tv__glass';
+    glass.setAttribute('aria-hidden', 'true');
+
+    const panel = document.createElement('div');
+    panel.className = 'tv__panel';
+    panel.setAttribute('aria-hidden', 'true');
+    panel.innerHTML =
+      '<span class="tv__led"></span>' +
+      '<span class="tv__ch">CH 0' + ch + '</span>' +
+      '<span class="tv__grille"></span><span class="tv__mini"></span><span class="tv__mini"></span>';
+
+    card.append(snow, glass, panel);
+    startSnow(snow, card);
+    glitchOnce(card); // 换台进场抖一下
+  });
+}
+
+/* ---------- 编辑台入口：只有本机浏览器存过令牌才显示 ---------- */
+function initAdminEntry() {
+  let has = false;
+  try {
+    has = !!localStorage.getItem('caelus.gh.token');
+  } catch {
+    has = false;
+  }
+  document.querySelectorAll<HTMLElement>('[data-adm-entry]').forEach((el) => {
+    el.classList.toggle('is-on', has);
+  });
+}
+
 document.addEventListener('astro:page-load', () => {
   syncPath();
   initTabs();
   initStars();
+  initTV();
+  initAdminEntry();
 });
 /* ---------- 页签面板切换 ---------- */
 function initPanels() {
@@ -268,14 +369,11 @@ document.addEventListener('astro:page-load', () => {
   initSearch();
 });
 
-/* ---------- 预取其余命途的角色/道具图（最多 2 并发，失败静默） ---------- */
+/* ---------- 预取其余页面的角色/道具图（最多 2 并发，失败静默） ---------- */
 let prefetched = false;
 
 function prefetchOthers(currentId: string) {
-  const queue = PATHS.filter((p) => p.id !== currentId).flatMap((p) => [
-    asset(charPath(p)),
-    asset(weaponPath(p)),
-  ]);
+  const queue = PATHS.filter((p) => p.id !== currentId).map((p) => asset(charPath(p)));
 
   let active = 0;
   let idx = 0;

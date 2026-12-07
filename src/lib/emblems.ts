@@ -1,5 +1,5 @@
 /**
- * 命途徽记：构建时把 SVG 内联进 HTML（每页少 5–6 个请求）。
+ * 页面徽记：构建时把 SVG 内联进 HTML（每页少 5–6 个请求）。
  * 源文件仍在 public/emblems/ 保留一份，供外部引用。
  */
 import destruction from '../assets/emblems/destruction.svg?raw';

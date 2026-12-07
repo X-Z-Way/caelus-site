@@ -1,7 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
 import InfoCard from '../../components/InfoCard.astro';
-import Tabs from '../../components/Tabs.astro';
 import { pathById } from '../../data/paths';
 import { localAsset } from '../../lib/asset';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
@@ -41,10 +40,8 @@ const p = project.data;
       </article>
     </InfoCard>
 
-    <Tabs items={[
-      { label: '全部', key: 'all', href: localAsset('/projects') },
-      { label: '进行中', key: 'ongoing', href: localAsset('/projects') },
-      { label: '归档', key: 'archive', href: localAsset('/projects') },
-    ]} active="all" />
+    <div class="backbar">
+      <a class="btn" href={localAsset('/projects')}>← 返回作品集列表</a>
+    </div>
   </div>
 </Base>

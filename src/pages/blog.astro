@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import InfoCard from '../components/InfoCard.astro';
 import Tabs from '../components/Tabs.astro';
 import { pathById } from '../data/paths';
+import BLOG from '../data/copy/blog.json';
 import { getCollection } from 'astro:content';
 import { localAsset } from '../lib/asset';
 
@@ -52,7 +53,7 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10);
       </section>
 
       <section data-panel="about" hidden>
-        <p class="lead">这里是关于博客的说明：写什么、多久更新、怎么订阅。</p>
+        <p class="lead">{BLOG.lead}</p>
         <ul class="list">
           <li class="list__item"><a class="list__link" href={localAsset('/rss.xml')}><span class="list__title">RSS 订阅</span><span class="list__meta">/rss.xml</span></a></li>
           <li class="list__item"><a class="list__link" href={localAsset('/search')}><span class="list__title">站内搜索</span><span class="list__meta">/search</span></a></li>
