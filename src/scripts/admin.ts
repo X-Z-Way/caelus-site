@@ -105,23 +105,57 @@ function syncAuth() {
 }
 
 /* ---------- API ---------- */
+/** 读请求 15 秒没有响应就报错；带请求体的（保存 / 传图）放宽到 60 秒，避免慢网络被误掐断 */
+const READ_TIMEOUT_MS = 15000;
+const WRITE_TIMEOUT_MS = 60000;
+
 async function gh(path: string, init: RequestInit = {}): Promise<Response> {
-  const res = await fetch(`${API}${path}`, {
-    ...init,
-    headers: {
-      Accept: 'application/vnd.github+json',
-      Authorization: `Bearer ${getToken()}`,
-      'X-GitHub-Api-Version': '2022-11-28',
-      ...(init.body ? { 'Content-Type': 'application/json' } : {}),
-      ...(init.headers as Record<string, string> | undefined),
-    },
-  });
+  const limit = init.body ? WRITE_TIMEOUT_MS : READ_TIMEOUT_MS;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), limit);
+  let res: Response;
+  try {
+    res = await fetch(`${API}${path}`, {
+      ...init,
+      signal: ctrl.signal,
+      headers: {
+        Accept: 'application/vnd.github+json',
+        Authorization: `Bearer ${getToken()}`,
+        'X-GitHub-Api-Version': '2022-11-28',
+        ...(init.body ? { 'Content-Type': 'application/json' } : {}),
+        ...(init.headers as Record<string, string> | undefined),
+      },
+    });
+  } catch (err) {
+    if ((err as Error)?.name === 'AbortError') {
+      throw new Error(`GitHub API ${Math.round(limit / 1000)} 秒没有响应，请检查网络或代理后重试。`);
+    }
+    throw new Error('连不上 GitHub API，请检查网络或代理后重试。');
+  } finally {
+    clearTimeout(timer);
+  }
   if (res.status === 401) {
     setToken('');
     say(el.authStatus, '令牌无效或已过期，已清除。', 'err');
     throw new Error('令牌无效或已过期，已清除，请重新填写。');
   }
   return res;
+}
+
+/**
+ * 预热连接：页面一打开就把 GitHub API 的连接与 TLS 握手做完，
+ * 等点「刷新」时不用再等那 2 秒多的建连时间。不带令牌，失败也不影响任何功能。
+ */
+function warmApi() {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), READ_TIMEOUT_MS);
+  fetch(`${API}/rate_limit`, {
+    signal: ctrl.signal,
+    headers: { Accept: 'application/vnd.github+json' },
+  })
+    .then((r) => r.text())
+    .catch(() => undefined)
+    .finally(() => clearTimeout(timer));
 }
 
 const b64encodeBytes = (bytes: Uint8Array): string => {
@@ -571,6 +605,7 @@ el.imageInput?.addEventListener('change', () => {
 
 applyKind('blog');
 syncAuth();
+warmApi();
 
 /* ================= 页面文案（src/data/copy/*.json） ================= */
 const COPY_DIR = 'src/data/copy';
