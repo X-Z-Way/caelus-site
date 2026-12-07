@@ -5,14 +5,5 @@
     { "label": "所在地", "value": "中国 · 某座城市" },
     { "label": "当前项目", "value": "caelus-site" },
     { "label": "状态", "value": "在线" }
-  ],
-  "timeline": [
-    { "year": "2026", "text": "开始做这个网站，定下版式与配色。" },
-    { "year": "2025", "text": "接触 Blender 三渲二，第一次把自己喜欢的角色做成模型。" },
-    { "year": "2024", "text": "开始写代码，从 HTML/CSS 起步。" }
-  ],
-  "friends": [
-    { "name": "Astro", "url": "https://astro.build", "note": "本站所用框架" },
-    { "name": "MDN", "url": "https://developer.mozilla.org", "note": "查文档的地方" }
   ]
 }

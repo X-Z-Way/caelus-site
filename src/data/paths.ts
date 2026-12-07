@@ -92,6 +92,3 @@ export const pathById = (id: string): PathDef | undefined =>
 
 /** 素材的站内相对路径（不含素材基址，基址由 src/lib/asset.ts 统一拼接） */
 export const charPath = (p: PathDef): string => `/assets/paths/${p.id}/char.webp`;
-export const weaponPath = (p: PathDef): string => `/assets/paths/${p.id}/weapon.webp`;
-/** 徽记是自绘 SVG，随代码仓库一起提交 */
-export const emblemPath = (p: PathDef): string => `/emblems/${p.id}.svg`;

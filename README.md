@@ -16,21 +16,21 @@
 
 ## 怎么改内容（照着改就行）
 
-1. **站点信息**：`src/data/site.ts` —— 站点名、简介、作者、所在地、邮箱、GitHub、状态、友链、轨迹。文件里有「以后改这里」注释。
+1. **站点信息**：`src/data/site.ts` —— 站点名、简介、作者、所在地、邮箱、状态、社交链接（`links`）。内容来自 `src/data/copy/site.json`，也可以在编辑台「页面文案 · 站点」里改。
 2. **写文章**：在 `src/content/blog/` 新建 `my-post.md`，frontmatter 填 `title / date / category / tags / summary / draft`。保存即出现在列表、详情、RSS、搜索索引里。
 3. **加项目**：`src/content/projects/` 新建 md，frontmatter 填 `title / summary / tags / status(ongoing|done) / archived / link / repo / date`。
 4. **发动态**：`src/content/moments/` 新建 md，frontmatter 只需 `date` + `text`（可选 `image`）。
 5. **收藏清单**：`src/data/collections.ts` —— 书 / 影 / 音 / 游。
 6. **关于页**：`src/data/about.ts` —— 简介段落、技能、版权与同人声明。
 7. **换命途配色/锚点**：`src/data/paths.ts` —— 主色、背景渐变、道具名、终结技文案、`hand` 握点（百分比）。
-8. **换角色素材**：`public/assets/paths/<id>/char.webp`（含道具）与 `weapon.webp`（过场用，逐像素对齐），1600×1500、透明底。`char` 静止显示、`weapon` 静止隐藏。
+8. **换角色素材**：`public/assets/paths/<id>/char.webp`（已含道具），1600×1500、透明底。道具层 `weapon.webp` 已于 2026-12-08 删除，站内不再使用。
 
 ## 部署到 GitHub Pages（两个仓库）
 
 | 仓库 | 内容 | Pages 方式 |
 |---|---|---|
 | `caelus-site`（公开） | 代码，不含角色素材 | GitHub Actions |
-| `caelus-assets`（公开） | `assets/paths/<命途>/char.webp`、`weapon.webp` | Deploy from a branch：`main`、根目录 |
+| `caelus-assets`（公开） | `assets/paths/<主题>/char.webp`、`pickup.mp4`、`discard.mp4` | Deploy from a branch：`main`、根目录 |
 
 1. 把本仓库推到 `caelus-site`（`public/assets/paths/` 已被 `.gitignore` 忽略）。
 2. 把 `assets/paths/` 推到 `caelus-assets`，并在该仓库 Settings → Pages 把 Source 设为 **Deploy from a branch**，分支 `main`、目录 `/ (root)`。
