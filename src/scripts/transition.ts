@@ -15,7 +15,7 @@ const RATE = 1;
 const FADE_IN = 0.08;
 /** 视频与背景色共用的交叉淡入时长 */
 const XFADE = 0.5;
-const READY_CAP = 1500;
+const READY_CAP = 2400;
 
 gsap.registerPlugin(CustomEase);
 const EASE = CustomEase.create('zzzSnap', 'M0,0 C0.16,0 0.08,1 1,1');
@@ -290,6 +290,8 @@ function startNavigate(target: Target, light = false): Promise<void> {
     if (!light) document.body.classList.add('is-transitioning');
     document.body.classList.add('is-entering');
     enterUI();
+    // 进场动画最长约 520ms；留足时间再摘掉这个类，避免被收尾提前掐掉
+    window.setTimeout(() => document.body.classList.remove('is-entering'), 800);
   });
 }
 
@@ -325,7 +327,35 @@ async function runVideo(target: Target, opts: { skipDrop?: boolean }): Promise<v
 
   // 丢弃段必须先就绪（它决定动作能否立刻开播）；拾取段不阻塞开播，循环点前准备好即可
   const okDiscard = opts.skipDrop ? true : await ensureVideo(discard, discardSrc);
-  if (!okDiscard && !opts.skipDrop) throw new Error('丢弃段未就绪');
+  if (!okDiscard && !opts.skipDrop) {
+    // 视频没缓冲好：不整页刷新（整页刷新会让目标页丢掉进场动画），退化成「只合蒙版换页」
+    char.classList.remove('is-cinema');
+    await maskClose(true);
+    await startNavigate(target);
+    swapChar(target);
+    // 等新立绘就位再拉开蒙版（最多 1.2s）
+    await new Promise<void>((res) => {
+      if (charImg.complete && charImg.naturalWidth > 0) {
+        res();
+        return;
+      }
+      const timer = setTimeout(res, 1200);
+      const done = () => {
+        clearTimeout(timer);
+        res();
+      };
+      charImg.addEventListener('load', done, { once: true });
+      charImg.addEventListener('error', done, { once: true });
+    });
+    clearBases();
+    clearDecorations();
+    maskOpen();
+    document.body.classList.remove('is-transitioning');
+    // 顺手把目标页要用的两段视频预热起来，下一次过场就能播动作
+    ensureVideo(pickup, pickupSrc).catch(() => undefined);
+    ensureVideo(discard, newDiscardSrc).catch(() => undefined);
+    return;
+  }
   const pickupReady = ensureVideo(pickup, pickupSrc);
 
   // 快速连点跳过丢弃段：把丢弃段定位到末帧（中性姿势）再当拾取段的底。
@@ -474,7 +504,6 @@ async function runVideo(target: Target, opts: { skipDrop?: boolean }): Promise<v
             if (dark.length) gsap.set(dark, { opacity: 0 });
             clearBases();
             clearDecorations();
-            document.body.classList.remove('is-entering');
             char.classList.remove('is-cinema');
             ensureVideo(discard, newDiscardSrc).catch(() => undefined);
             try {
