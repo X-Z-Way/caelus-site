@@ -1,13 +1,13 @@
 {
-  "name": "CAELUS",
+  "name": "MyWeb",
   "description": "个人网站：记录项目、文章与日常。",
   "author": "许以梦",
-  "location": "中国 · 某座城市",
-  "email": "hello@example.com",
+  "location": "中国 · 北京",
+  "email": "tbd719703715806@qq.com",
   "status": "在线",
   "links": {
-    "github": "https://github.com/your-name",
-    "bilibili": "",
-    "twitter": ""
+    "github": "https://github.com/X-Z-Way",
+    "bilibili": "许以梦For-Dream",
+    "twitter": "暂无"
   }
 }
