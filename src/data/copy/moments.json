@@ -1,5 +1,14 @@
 {
-  "gallery": [],
+  "gallery": [
+    {
+      "src": "/caelus-site/img/gallery/qq-20260928205942.png",
+      "alt": ""
+    },
+    {
+      "src": "/caelus-site/img/gallery/qq-20260907223826.jpg",
+      "alt": ""
+    }
+  ],
   "galleryNote": "其实我知道自己是个天才，特长是发呆还有宅，可是身边总是空无一物，因为天才生来孤独",
   "groups": [
     {
@@ -7,46 +16,46 @@
       "label": "书",
       "items": [
         {
-          "title": "示例 · 一本书",
-          "note": "替换成你在读的书",
+          "title": "《钢铁是怎样炼成的》",
+          "note": "保尔柯察金没有离开我们",
           "year": "2026"
         },
         {
-          "title": "示例 · 另一本书",
-          "note": "一句话感受",
-          "year": "2025"
+          "title": "《水浒传》",
+          "note": "2026年最火的中国古典名著有感觉吗",
+          "year": "2026"
         }
       ]
     },
     {
       "key": "film",
-      "label": "影",
+      "label": "电影",
       "items": [
         {
-          "title": "示例 · 一部电影",
-          "note": "一句话影评",
+          "title": "超能陆战队",
+          "note": "谁不曾向往大学，谁不曾向往冒险",
           "year": "2026"
         }
       ]
     },
     {
       "key": "music",
-      "label": "音",
+      "label": "音乐",
       "items": [
         {
-          "title": "示例 · 一张专辑",
-          "note": "循环了很久",
+          "title": "雨爱",
+          "note": "时间来到12月24日......",
           "year": "2026"
         }
       ]
     },
     {
       "key": "game",
-      "label": "游",
+      "label": "游戏",
       "items": [
         {
-          "title": "示例 · 一款游戏",
-          "note": "一句话评价",
+          "title": "Minecraft",
+          "note": "从小玩到大，真正的我的世界",
           "year": "2026"
         }
       ]
