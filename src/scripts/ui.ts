@@ -1,7 +1,6 @@
 import { EMBLEMS } from '../lib/emblems';
 import { PATHS, charPath } from '../data/paths';
 import { asset } from '../lib/asset';
-import { isSaving } from '../lib/net';
 
 /// <reference types="astro/client" />
 
@@ -374,8 +373,6 @@ document.addEventListener('astro:page-load', () => {
 let prefetched = false;
 
 function prefetchOthers(currentId: string) {
-  // 手机 / 省流量 / 2G-3G：不预取别的页面的立绘，省 0.9–1.1MB
-  if (isSaving()) return;
   const queue = PATHS.filter((p) => p.id !== currentId).map((p) => asset(charPath(p)));
 
   let active = 0;
