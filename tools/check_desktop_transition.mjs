@@ -31,7 +31,7 @@ console.log('点击前:', JSON.stringify(before));
 
 await ev(`document.querySelector('a[data-path-id="preservation"]').click(); true`);
 const marks = [];
-for (const ms of [300, 700, 1200, 1700]) {
+for (const ms of [300, 800, 1500, 2200, 3200, 5000]) {
   await sleep(ms - (marks.length ? marks[marks.length-1].t : 0));
   const st = await ev(`(function(){
     var d=document.querySelector('[data-char-video="discard"]'), p=document.querySelector('[data-char-video="pickup"]'), c=document.querySelector('[data-char-img]');
@@ -43,7 +43,7 @@ for (const ms of [300, 700, 1200, 1700]) {
   marks.push({t: ms, ...st});
   console.log(ms + 'ms', JSON.stringify(st));
 }
-await sleep(3000);
+await sleep(6000);
 const end = await ev(`(function(){var c=document.querySelector('[data-char-img]');return {path:document.body.dataset.path, charOp:getComputedStyle(c).opacity, cls:document.body.className}})()`);
 console.log('结束:', JSON.stringify(end));
 console.log('媒体请求:', media.length, media.map(u=>u.split('/').pop()).join(', '));
