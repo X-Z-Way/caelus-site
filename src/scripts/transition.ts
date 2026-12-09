@@ -193,13 +193,16 @@ function hardNav(route: string) {
 }
 
 async function ensureVideo(v: HTMLVideoElement, src: string, cap = READY_CAP): Promise<boolean> {
+  // 标记里写的是 preload="none"（首屏不下载视频）；真要播的时候必须先切回 auto，
+  // 否则 load() 不会缓冲，canplay 永远不触发，桌面端就会一路退化成「只合蒙版」。
+  if (v.preload !== 'auto') v.preload = 'auto';
   if (v.getAttribute('src') !== src) {
     v.setAttribute('src', src);
-    try {
-      v.load();
-    } catch {
-      /* 忽略 */
-    }
+  }
+  try {
+    v.load();
+  } catch {
+    /* 忽略 */
   }
   if (v.readyState >= 2) return true;
   return new Promise<boolean>((resolve) => {
