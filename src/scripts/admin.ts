@@ -667,13 +667,26 @@ function smallBtn(text: string, fn: () => void): HTMLButtonElement {
 }
 
 function emptyLike(sample: unknown): unknown {
+  if (Array.isArray(sample)) return [];
   if (typeof sample === 'string') return '';
-  if (sample && typeof sample === 'object' && !Array.isArray(sample)) {
-    const o: Record<string, string> = {};
-    for (const k of Object.keys(sample as Record<string, unknown>)) o[k] = '';
+  if (sample && typeof sample === 'object') {
+    const o: Record<string, unknown> = {};
+    for (const k of Object.keys(sample as Record<string, unknown>)) o[k] = emptyLike((sample as Record<string, unknown>)[k]);
     return o;
   }
   return '';
+}
+
+/** 一个值 → 一个控件（数组/对象递归，标量给输入框） */
+function renderValue(key: string, value: unknown, parent: Record<string, unknown>): HTMLElement {
+  if (Array.isArray(value)) return renderArray(key, value);
+  if (value && typeof value === 'object') return renderGroup(key, value as Record<string, unknown>);
+  return fieldWrap(
+    key,
+    inputFor(String(value ?? ''), (val) => {
+      parent[key] = val;
+    })
+  );
 }
 
 function renderGroup(key: string, obj: Record<string, unknown>): HTMLElement {
@@ -684,11 +697,25 @@ function renderGroup(key: string, obj: Record<string, unknown>): HTMLElement {
   box.appendChild(legend);
 
   for (const [k, v] of Object.entries(obj)) {
-    if (Array.isArray(v)) box.appendChild(renderArray(k, v));
-    else if (v && typeof v === 'object') box.appendChild(renderGroup(k, v as Record<string, unknown>));
-    else box.appendChild(fieldWrap(k, inputFor(String(v ?? ''), (val) => { obj[k] = val; })));
+    box.appendChild(renderValue(k, v, obj));
   }
   return box;
+}
+
+/** 把一张图压到 1.5MB 内再上传（沿用内容编辑那套逻辑） */
+async function uploadTo(pathInRepo: string, file: File): Promise<string> {
+  const blob = await compress(file);
+  if (blob.size > 1_500_000) throw new Error('压缩后仍超过 1.5MB，请换一张小一点的图。');
+  const res = await gh(`/repos/${OWNER}/${REPO}/contents/${pathInRepo}`, {
+    method: 'PUT',
+    body: JSON.stringify({
+      message: `img: ${pathInRepo.replace(/^public\//, '')}`,
+      content: b64encodeBytes(new Uint8Array(await blob.arrayBuffer())),
+      branch: BRANCH,
+    }),
+  });
+  if (!res.ok) throw new Error(`上传失败（HTTP ${res.status}）`);
+  return pathInRepo;
 }
 
 function renderArray(key: string, arr: unknown[]): HTMLElement {
@@ -699,13 +726,47 @@ function renderArray(key: string, arr: unknown[]): HTMLElement {
   const t = document.createElement('span');
   t.textContent = key;
   head.appendChild(t);
-  head.appendChild(
+
+  const actions = document.createElement('div');
+  actions.className = 'adm-copy-array__actions';
+
+  actions.appendChild(
     smallBtn('添加一行', () => {
       arr.push(emptyLike(arr[0]));
       markDirty();
       renderCopyForm();
     })
   );
+
+  // 图集：多一个「上传图片」，传完自动往数组里加一条
+  if (key === 'gallery' && copyPage === 'moments') {
+    actions.appendChild(
+      smallBtn('上传图片', () => {
+        const picker = document.createElement('input');
+        picker.type = 'file';
+        picker.accept = 'image/*';
+        picker.addEventListener('change', async () => {
+          const file = picker.files?.[0];
+          if (!file) return;
+          say(cp.status, '上传图片中…', 'busy');
+          try {
+            const safe = file.name.replace(/[^\w.-]+/g, '-').toLowerCase();
+            const repoPath = `public/img/gallery/${safe}`;
+            await uploadTo(repoPath, file);
+            arr.push({ src: `${BASE}/img/gallery/${safe}`, alt: '' });
+            markDirty();
+            renderCopyForm();
+            say(cp.status, '图片已上传，记得点「保存文案」。', 'ok');
+          } catch (err) {
+            say(cp.status, (err as Error).message, 'err');
+          }
+        });
+        picker.click();
+      })
+    );
+  }
+
+  head.appendChild(actions);
   box.appendChild(head);
 
   arr.forEach((item, i) => {
@@ -726,7 +787,7 @@ function renderArray(key: string, arr: unknown[]): HTMLElement {
       grid.className = 'adm-copy-row__grid';
       const obj = item as Record<string, unknown>;
       for (const [k, v] of Object.entries(obj)) {
-        grid.appendChild(fieldWrap(k, inputFor(String(v ?? ''), (val) => { obj[k] = val; })));
+        grid.appendChild(renderValue(k, v, obj));
       }
       row.appendChild(grid);
     }

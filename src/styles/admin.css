@@ -290,3 +290,12 @@ textarea[data-f-body] {
 /* 文案视图：类型按钮排在上方，文案表单占满整行（原先表单被挤在 300px 窄栏里，右侧大片空白） */
 .adm-main:has([data-copy-panel]:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
 .adm-main:has([data-copy-panel]:not([hidden])) .adm-list { order: -1; }
+/* 文案数组：添加行 / 上传图片 按钮组 */
+.adm-copy-array__actions { display: flex; gap: 6px; }
+/* 嵌套数组缩进，避免和外层混淆 */
+.adm-copy-row__grid .adm-copy-array { margin: 4px 0 8px; }
+.adm-copy-row__grid .adm-copy-group { margin: 4px 0 8px; }
+/* 嵌套数组占满整行，避免挤在半个格子里 */
+.adm-copy-row__grid .adm-copy-array { grid-column: 1 / -1; }
+.adm-copy-row__grid .adm-copy-group { grid-column: 1 / -1; }
+.adm-copy-array .adm-copy-row { background: rgba(255, 255, 255, 0.62); }

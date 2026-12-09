@@ -32,11 +32,22 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10);
 
       <section data-panel="gallery" hidden>
         <p class="muted">{MOMENTS.galleryNote}</p>
-        <div class="gallery">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div class={`gallery__cell gallery__cell--${(i % 3) + 1}`} aria-label={`示例图 ${i + 1}`}></div>
-          ))}
-        </div>
+        {MOMENTS.gallery?.length ? (
+          <div class="gallery">
+            {MOMENTS.gallery.map((g) => (
+              <figure class="gallery__cell gallery__cell--hasimg">
+                <img class="gallery__img" src={g.src} alt={g.alt ?? ''} loading="lazy" decoding="async" />
+                {g.alt && <figcaption class="gallery__cap">{g.alt}</figcaption>}
+              </figure>
+            ))}
+          </div>
+        ) : (
+          <div class="gallery">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div class={`gallery__cell gallery__cell--${(i % 3) + 1}`} aria-label={`示例图 ${i + 1}`}></div>
+            ))}
+          </div>
+        )}
       </section>
 
       <section data-panel="list" hidden>
@@ -61,3 +72,29 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10);
     <Tabs items={[{ label: '动态', key: 'feed' }, { label: '图集', key: 'gallery' }, { label: '清单', key: 'list' }]} active="feed" />
   </div>
 </Base>
+<style>
+  .gallery__cell--hasimg {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #0b0d10;
+  }
+  .gallery__img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+  }
+  .gallery__cap {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    padding: 6px 8px;
+    font-size: 12px;
+    line-height: 1.4;
+    color: #fff;
+    background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.72));
+  }
+</style>
