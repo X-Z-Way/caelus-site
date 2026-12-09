@@ -3,10 +3,9 @@ title: "文档NO.1"
 date: 2026-12-01
 category: "记录"
 tags: ["建站", "Astro"]
-summary: "这是一篇示例文章，用来验证列表、详情、RSS 和搜索是否正常。请替换成你自己的内容。"
+summary: "我的第一篇文章，以及一些感悟"
 draft: false
 ---
-
 
 ## 为什么做这个站
 
