@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>开发思路 · caelus-site</title>
+<style>
+:root {
+  --paper: #fbf8f1;
+  --ink: #26221c;
+  --ink-2: #5b5448;
+  --line: #e2d9c8;
+  --accent: #a8532f;
+  --code-bg: #f2ecdf;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.95 "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+.wrap { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 48px; max-width: 1240px; margin: 0 auto; padding: 40px 32px 120px; }
+nav { position: sticky; top: 32px; align-self: start; max-height: calc(100vh - 64px); overflow: auto; font-size: 14px; }
+nav .nav-title { font-weight: 700; letter-spacing: .12em; color: var(--ink-2); margin-bottom: 12px; }
+nav ul { list-style: none; margin: 0; padding: 0; }
+nav li { margin: 6px 0; line-height: 1.5; }
+nav li.toc-l3 { padding-left: 14px; font-size: 13px; }
+nav a { color: var(--ink-2); text-decoration: none; }
+nav a:hover { color: var(--accent); }
+main { min-width: 0; }
+header.doc { border-bottom: 2px solid var(--line); padding-bottom: 18px; margin-bottom: 28px; }
+header.doc h1 { font-size: 34px; margin: 0 0 8px; letter-spacing: .02em; }
+header.doc .meta { color: var(--ink-2); font-size: 13px; }
+h1, h2, h3, h4 { line-height: 1.4; margin: 1.8em 0 .6em; }
+h1 { font-size: 30px; }
+h2 { font-size: 24px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+h3 { font-size: 19px; }
+h4 { font-size: 17px; color: var(--ink-2); }
+p { margin: .8em 0; }
+ul, ol { padding-left: 1.4em; }
+li { margin: .35em 0; }
+li.is-done { color: var(--ink-2); }
+a { color: var(--accent); }
+code { background: var(--code-bg); padding: 2px 6px; border-radius: 5px; font-family: ui-monospace, Consolas, monospace; font-size: .9em; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow: auto; }
+pre code { background: none; padding: 0; }
+blockquote { margin: 1em 0; padding: 10px 16px; border-left: 3px solid var(--accent); background: #f4eee2; color: var(--ink-2); }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+.table-wrap { overflow-x: auto; margin: 1em 0; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; vertical-align: top; }
+th { background: #f1e9da; font-weight: 700; }
+tbody tr:nth-child(even) { background: #f7f2e8; }
+.top { position: fixed; right: 24px; bottom: 24px; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 10px 16px; font-size: 14px; text-decoration: none; color: var(--ink-2); box-shadow: 0 6px 18px rgba(0,0,0,.08); }
+@media (max-width: 980px) {
+  .wrap { grid-template-columns: 1fr; gap: 20px; padding: 24px 18px 100px; }
+  nav { position: static; max-height: none; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: #f6f0e4; }
+  header.doc h1 { font-size: 26px; }
+  h2 { font-size: 21px; }
+}
+@media print {
+  nav, .top { display: none; }
+  .wrap { display: block; padding: 0; }
+  body { background: #fff; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <div class="nav-title">目录</div>
+    <ul>
+<li class="toc-l2"><a href="#1-一句话目标">1. 一句话目标</a></li>
+<li class="toc-l2"><a href="#2-技术选型和理由">2. 技术选型和理由</a></li>
+<li class="toc-l2"><a href="#3-分工原则">3. 分工原则</a></li>
+<li class="toc-l2"><a href="#4-迭代过程-按阶段">4. 迭代过程（按阶段）</a></li>
+<li class="toc-l2"><a href="#5-关键决策与理由">5. 关键决策与理由</a></li>
+<li class="toc-l2"><a href="#6-踩过的坑-现象-根因-修法">6. 踩过的坑（现象 → 根因 → 修法）</a></li>
+<li class="toc-l2"><a href="#7-验证方法-以后改动也照这个来">7. 验证方法（以后改动也照这个来）</a></li>
+<li class="toc-l2"><a href="#8-已知限制-截至-2026-12-08">8. 已知限制（截至 2026-12-08）</a></li>
+<li class="toc-l2"><a href="#9-给后来者的三条建议">9. 给后来者的三条建议</a></li>
+    </ul>
+  </nav>
+  <main>
+    <header class="doc">
+      <h1>开发思路</h1>
+      <div class="meta">来源：docs/开发思路.md · 生成于 2026-12-08</div>
+    </header>
+<blockquote>作者 Mavis · 2026-12-08 · 这份文件记录「为什么这么做」，具体每一步的验收记录在 <code>docs/进度.md</code>。 面向以后接手的人（包括未来的你）：先读这份，再按需查 <code>进度.md</code>。</blockquote><hr /><h2 id="1-一句话目标">1. 一句话目标</h2><p>做一个<strong>能公开访问、链接 GitHub、看起来有个人风格</strong>的个人网站：5 个页面（首页 / 作品集 / 博客 / 兴趣 / 关于）， 切换页面时播放一段角色过场动画；再加一个只有自己能用的「编辑台」，在网页上写文章、改文案，直接提交到 GitHub。</p><h2 id="2-技术选型和理由">2. 技术选型和理由</h2><div class='table-wrap'><table><thead><tr><th>选择</th><th>为什么</th></tr></thead><tbody><tr><td><strong>Astro（静态站点）</strong></td><td>页面在构建时就生成成纯 HTML，没有服务器要维护，GitHub Pages 直接托管，几乎不要钱也不会挂。</td></tr><tr><td><strong>GitHub Pages</strong></td><td>仓库推送后自动构建上线，不用买服务器、不用配域名（先用 <code>x-z-way.github.io/caelus-site</code>）。</td></tr><tr><td><strong>两个公开仓库</strong></td><td><code>caelus-site</code> 只放代码；<code>caelus-assets</code> 放角色立绘和过场视频。原因是角色素材体积大、版权敏感，代码仓库保持干净，换素材不用动代码。</td></tr><tr><td><strong>过场动画用视频，不用代码动画</strong></td><td>角色动作由视频模型生成后直接是 mp4，浏览器原生播放最流畅；代码逐帧动画做不出这个质感（代码版做过，后来按你的决定删掉了）。</td></tr><tr><td><strong>GSAP</strong></td><td>负责时间线：蒙版合拢、背景渐变、UI 进场、铁轨火车。它是浏览器端动画库，不参与构建。</td></tr><tr><td><strong>编辑台直连 GitHub API</strong></td><td>没有自己的后端。令牌只存在你自己浏览器的 <code>localStorage</code> 里，网页直接调用 GitHub 接口读写仓库文件。省掉一台服务器，代价是令牌必须自己保管好。</td></tr></tbody></table></div><h2 id="3-分工原则">3. 分工原则</h2><ul><li style='margin-left:0px'><strong>Mavis（我）</strong>：视觉、动画、交互、版式，以及所有验收。改动会读原代码、实测、截图，不凭印象。</li><li style='margin-left:0px'><strong>DeepSeek</strong>：机械性扩展（例如编辑台从只管文章扩到文章/项目/动态三套内容、把页面固定文案搬进 JSON）。</li><li style='margin-left:0px'><strong>中转方式</strong>：DeepSeek 的 API 直连不可用（401），所以我写派单文件放 <code>_dispatch/</code>，由你人工转给它；它交回后我独立复核。</li><li style='margin-left:0px'><strong>派单前先答一个问题</strong>：这件事 DeepSeek 做比我做省什么？答案是「读很多文件但结论简单」的活儿归它；需要审美判断和线上实测的归我。</li></ul><h2 id="4-迭代过程-按阶段">4. 迭代过程（按阶段）</h2><ol><li style='margin-left:0px'><strong>方向与规格</strong>：定下视觉语言、页面结构、素材清单（<code>docs/计划书.md</code>、<code>docs/设计规格.md</code>）。注意这两份是<strong>早期方向</strong>，后来实现改成了奶油墙面 + 磁带 + 铁轨火车，别拿它们当现状。</li><li style='margin-left:0px'><strong>脚手架与页面</strong>：Astro 项目、5 个页面、顶栏、左侧页面切换器、右侧信息卡。</li><li style='margin-left:0px'><strong>角色与过场</strong>：每个页面一套立绘 + 一段「丢弃」和一段「拾取」视频；过场 = 当前页丢弃 → 换页 → 目标页拾取。</li><li style='margin-left:0px'><strong>舞台装饰</strong>：磁带（材质、拖拽）、待机水晶铁轨与火车（后按你要求整体放大三倍、改成通透全息质感、待机 3–6 秒随机）。</li><li style='margin-left:0px'><strong>编辑台</strong>：令牌保存、三套内容（文章/项目/动态）增删改、插图上传、页面文案表单。</li><li style='margin-left:0px'><strong>上线</strong>：<code>caelus-site</code> 与 <code>caelus-assets</code> 推送到 GitHub，Pages 自动构建；线上核对首页结构与素材可访问。</li><li style='margin-left:0px'><strong>修复轮次</strong>（本次会话）：</li><li style='margin-left:20px'><strong>T29 进场动画不播</strong>：视频没缓冲好时代码会整页刷新，目标页全新加载所以没有进场动画。改成「退化为只合蒙版 + 客户端换页」。</li><li style='margin-left:20px'><strong>T30 编辑台加载慢 / 连不上时不报错</strong>：加连接预热 + 读 15 秒 / 写 60 秒超时和中文提示。</li><li style='margin-left:20px'><strong>T31 兴趣页转场卡住</strong>：预热素材被重复下载 6 次占满带宽，换页准备阶段拖到 12.6 秒。加预热去重后降到 27 毫秒。</li></ol><h2 id="5-关键决策与理由">5. 关键决策与理由</h2><div class='table-wrap'><table><thead><tr><th>决策</th><th>理由</th></tr></thead><tbody><tr><td>过场用视频版，删掉代码版</td><td>质感更好；两套并存会让维护成本翻倍。</td></tr><tr><td>视频没就绪时<strong>不整页刷新</strong></td><td>整页刷新会丢掉目标页的进场动画，这是你最先反馈的问题。宁可少播一段动作，也要保住换页体验。</td></tr><tr><td>收尾蒙版只盖角色身后的屏幕</td><td>全屏蒙版每次都盖会显得笨重；换页那一次仍是全屏。</td></tr><tr><td>铁轨保持弯曲、被遮挡部分保持现状</td><td>你的明确选择（2026-12-07）。</td></tr><tr><td>轨道与火车整体放大三倍、待机 3–6 秒随机</td><td>你的要求。两轮之间的间隔也一并从 26–46 秒改成 3–6 秒，是我的判断（否则「待机」和「间隔」两个词打架）。</td></tr><tr><td>编辑台令牌只存 <code>localStorage[&#x27;caelus.gh.token&#x27;]</code></td><td>不写源码、不进 URL、不进日志、不进报错文字。令牌按域名隔离，所以本地预览存的那份对线上无效，必须在线上重新存一次。</td></tr><tr><td>新建文章/项目文件名保持中文</td><td>你的决定（<code>标题-YYYY-MM-DD.md</code>）。</td></tr><tr><td>公开仓库只放代码，角色素材单独一个仓库</td><td>版权与体积两方面的考虑；构建脚本会在最后一步把素材目录从产物里删掉。</td></tr><tr><td>读请求 15 秒超时、写请求 60 秒</td><td>传图要上传较大的内容，慢网络下 15 秒会误掐断，反而弄坏能用的功能。</td></tr><tr><td>预热素材必须去重</td><td>同一个 1.5MB 视频并发下载 6 次会占满带宽，把换页请求挤到队尾。</td></tr></tbody></table></div><h2 id="6-踩过的坑-现象-根因-修法">6. 踩过的坑（现象 → 根因 → 修法）</h2><div class='table-wrap'><table><thead><tr><th>现象</th><th>根因</th><th>修法</th></tr></thead><tbody><tr><td>目标页进场动画不播</td><td>视频未就绪 → 抛错 → 兜底整页刷新</td><td>退化为「只合蒙版 + 客户端换页」，并把进场类的生命周期改成换页完成后补上、800ms 后摘掉</td></tr><tr><td>编辑台选项「没显现」</td><td>令牌按域名隔离，线上没有令牌</td><td>在线上重新保存一次令牌即可（页面本身没坏）</td></tr><tr><td>编辑台一直「加载中…」</td><td>浏览器连不上 GitHub API 时请求既不成功也不失败</td><td>加超时与中文报错</td></tr><tr><td>编辑台加载慢</td><td>第一次连 GitHub API 要建连 + TLS，约 2.4 秒</td><td>页面一打开就预热连接</td></tr><tr><td>只有兴趣页转场卡住</td><td>预热用 <code>pointerenter</code> 捕获，链接和内部图标各触发一次，视频重复下载 6 次</td><td>预热加去重集合</td></tr><tr><td>左上角有残留痕迹</td><td>蒙版路径的圆头端帽在虚线偏移等于路径长度时压在起点</td><td>调整虚线长度、起始偏移和擦除终点</td></tr><tr><td>线上正常、本地看不出问题</td><td>开发模式和生产构建行为不同</td><td><strong>验收必须按生产变量构建 + <code>astro preview</code></strong></td></tr><tr><td>换页后日志丢失</td><td>整页刷新会清空 <code>window</code> 上的变量</td><td>用 <code>sessionStorage</code> + <code>addScriptToEvaluateOnNewDocument</code> 记录事件</td></tr><tr><td>无头浏览器里动画不播</td><td>无头环境把页面判成 hidden，rAF 停、GSAP 冻结</td><td>每次点击前做可见性处理（<code>bringToFront</code> + 焦点模拟 + 生命周期置为 active）</td></tr><tr><td>git 推送连接被重置</td><td>直连与代理链路都会偶发重置 / TLS 握手失败</td><td>换一条链路重试；必要时用 <code>git -c http.version=HTTP/1.1 push</code>。<strong>没有改任何 git 配置</strong></td></tr></tbody></table></div><h2 id="7-验证方法-以后改动也照这个来">7. 验证方法（以后改动也照这个来）</h2><ol><li style='margin-left:0px'><strong>按生产变量构建</strong>：<code>PUBLIC_SITE_URL</code> / <code>PUBLIC_BASE_PATH</code> / <code>PUBLIC_ASSET_BASE</code> 三个都要带，否则行为和线上不同。</li><li style='margin-left:0px'><strong>用无头 Edge + CDP 实测</strong>：真实鼠标事件、截图、抓全部类型的控制台输出（只抓 <code>error</code> 会漏掉路由器的 <code>console.log</code>）。</li><li style='margin-left:0px'><strong>抓网络请求耗时</strong>：定位「卡住」类问题最有效，直接看是哪个请求占了时间。</li><li style='margin-left:0px'><strong>线上复核</strong>：推送后等 Pages 重新部署，再在<strong>线上真实环境</strong>跑一遍同样的探针；全新浏览器配置可以排除缓存干扰。</li><li style='margin-left:0px'><strong>安全扫描</strong>：提交前在暂存内容里搜令牌前缀（<code>ghp_</code> / <code>github_pat_</code> 等），必须零命中。</li></ol><h2 id="8-已知限制-截至-2026-12-08">8. 已知限制（截至 2026-12-08）</h2><ul><li style='margin-left:0px'>编辑台<strong>还没有用真令牌真实写入过</strong>，之前验收全部用桩接口；上线后需要你用真令牌改一个词实测一次（尤其「页面文案」）。</li><li style='margin-left:0px'>同一天重复发动态靠 GitHub 的 422 判断，不会覆盖；同名图片重复上传也会 422。</li><li style='margin-left:0px'>动态页配图在本地预览会裂（本地没有 base path），线上正常。</li><li style='margin-left:0px'>页面文案 JSON 里如果加了数字 / 布尔，会被当字符串保存；嵌套分组的标题显示英文键名。</li><li style='margin-left:0px'>全新浏览器在页面脚本加载完成前（约头 2 秒）就点链接，会直接整页跳转、不播过场——既有行为，未改。</li><li style='margin-left:0px'><code>home.json</code> 的 <code>timeline</code> / <code>friends</code>、素材仓库的 <code>weapon.webp</code>、<code>public/emblems/</code> 副本、<code>paths.ts</code> 的 <code>weaponPath()</code> / <code>emblemPath()</code>、<code>global.css</code> 的 <code>.timeline</code> 样式，已于 2026-12-08 一并清理（详见 <code>docs/进度.md</code> 的 T33）。</li></ul><h2 id="9-给后来者的三条建议">9. 给后来者的三条建议</h2><ol><li style='margin-left:0px'><strong>先看代码，别只信文档</strong>：<code>计划书.md</code> / <code>设计规格.md</code> 是早期方向，和现状已经有出入。</li><li style='margin-left:0px'><strong>改动前先复现</strong>：线上问题和本地开发模式的表现常常不一样，用生产构建复现能省掉大量误判。</li><li style='margin-left:0px'><strong>慢和卡几乎都是网络问题</strong>：抓请求耗时比猜代码快得多（兴趣页那次就是靠它定位的）。</li></ol>
+  </main>
+</div>
+<a class="top" href="#">↑ 回到顶部</a>
+</body>
+</html>

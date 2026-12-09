@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>设计规格 · caelus-site</title>
+<style>
+:root {
+  --paper: #fbf8f1;
+  --ink: #26221c;
+  --ink-2: #5b5448;
+  --line: #e2d9c8;
+  --accent: #a8532f;
+  --code-bg: #f2ecdf;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.95 "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+.wrap { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 48px; max-width: 1240px; margin: 0 auto; padding: 40px 32px 120px; }
+nav { position: sticky; top: 32px; align-self: start; max-height: calc(100vh - 64px); overflow: auto; font-size: 14px; }
+nav .nav-title { font-weight: 700; letter-spacing: .12em; color: var(--ink-2); margin-bottom: 12px; }
+nav ul { list-style: none; margin: 0; padding: 0; }
+nav li { margin: 6px 0; line-height: 1.5; }
+nav li.toc-l3 { padding-left: 14px; font-size: 13px; }
+nav a { color: var(--ink-2); text-decoration: none; }
+nav a:hover { color: var(--accent); }
+main { min-width: 0; }
+header.doc { border-bottom: 2px solid var(--line); padding-bottom: 18px; margin-bottom: 28px; }
+header.doc h1 { font-size: 34px; margin: 0 0 8px; letter-spacing: .02em; }
+header.doc .meta { color: var(--ink-2); font-size: 13px; }
+h1, h2, h3, h4 { line-height: 1.4; margin: 1.8em 0 .6em; }
+h1 { font-size: 30px; }
+h2 { font-size: 24px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+h3 { font-size: 19px; }
+h4 { font-size: 17px; color: var(--ink-2); }
+p { margin: .8em 0; }
+ul, ol { padding-left: 1.4em; }
+li { margin: .35em 0; }
+li.is-done { color: var(--ink-2); }
+a { color: var(--accent); }
+code { background: var(--code-bg); padding: 2px 6px; border-radius: 5px; font-family: ui-monospace, Consolas, monospace; font-size: .9em; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow: auto; }
+pre code { background: none; padding: 0; }
+blockquote { margin: 1em 0; padding: 10px 16px; border-left: 3px solid var(--accent); background: #f4eee2; color: var(--ink-2); }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+.table-wrap { overflow-x: auto; margin: 1em 0; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; vertical-align: top; }
+th { background: #f1e9da; font-weight: 700; }
+tbody tr:nth-child(even) { background: #f7f2e8; }
+.top { position: fixed; right: 24px; bottom: 24px; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 10px 16px; font-size: 14px; text-decoration: none; color: var(--ink-2); box-shadow: 0 6px 18px rgba(0,0,0,.08); }
+@media (max-width: 980px) {
+  .wrap { grid-template-columns: 1fr; gap: 20px; padding: 24px 18px 100px; }
+  nav { position: static; max-height: none; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: #f6f0e4; }
+  header.doc h1 { font-size: 26px; }
+  h2 { font-size: 21px; }
+}
+@media print {
+  nav, .top { display: none; }
+  .wrap { display: block; padding: 0; }
+  body { background: #fff; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <div class="nav-title">目录</div>
+    <ul>
+<li class="toc-l2"><a href="#0-一句话视觉定义">0. 一句话视觉定义</a></li>
+<li class="toc-l2"><a href="#1-设计令牌">1. 设计令牌</a></li>
+<li class="toc-l3"><a href="#1-1-颜色">1.1 颜色</a></li>
+<li class="toc-l3"><a href="#1-2-字体">1.2 字体</a></li>
+<li class="toc-l3"><a href="#1-3-形状与间距">1.3 形状与间距</a></li>
+<li class="toc-l3"><a href="#1-4-动效">1.4 动效</a></li>
+<li class="toc-l2"><a href="#2-页面结构">2. 页面结构</a></li>
+<li class="toc-l2"><a href="#3-舞台层">3. 舞台层</a></li>
+<li class="toc-l2"><a href="#4-角色层">4. 角色层</a></li>
+<li class="toc-l2"><a href="#5-顶栏">5. 顶栏</a></li>
+<li class="toc-l2"><a href="#6-命途切换器">6. 命途切换器</a></li>
+<li class="toc-l2"><a href="#7-信息卡">7. 信息卡</a></li>
+<li class="toc-l2"><a href="#8-底部页签">8. 底部页签</a></li>
+<li class="toc-l2"><a href="#9-命途标签与星形徽章">9. 命途标签与星形徽章</a></li>
+<li class="toc-l2"><a href="#10-响应式">10. 响应式</a></li>
+<li class="toc-l2"><a href="#11-过场动画分镜-t4-实现-t3-预留钩子">11. 过场动画分镜（T4 实现，T3 预留钩子）</a></li>
+<li class="toc-l2"><a href="#12-状态与可访问性">12. 状态与可访问性</a></li>
+<li class="toc-l2"><a href="#13-素材契约">13. 素材契约</a></li>
+<li class="toc-l2"><a href="#14-t3-验收清单">14. T3 验收清单</a></li>
+    </ul>
+  </nav>
+  <main>
+    <header class="doc">
+      <h1>设计规格</h1>
+      <div class="meta">来源：docs/设计规格.md · 生成于 2026-12-08</div>
+    </header>
+<blockquote>版本 v1.1 · 2026-12-06 · 作者 Mavis · T3 已按 v1.0 交付并验收；v1.1 只更新素材契约（角色图换新）  数值是基准值，允许 ±2px / ±5% 微调；不允许改结构、配色关系、动效节奏。 风格来源：绝区零角色详情页的版式语言（斜切、胶片条、粗黑体、黄强调、深灰信息卡）。只借风格，<strong>不使用其人物、图标、截图、文案</strong>。</blockquote><h2 id="0-一句话视觉定义">0. 一句话视觉定义</h2><p>近黑舞台 + 一条斜切的命途色带 + 左侧持械的开拓者 + 右侧深灰信息卡。 黄色只表示&quot;当前选中&quot;，命途主色只表示&quot;这个页面属于谁&quot;。</p><h2 id="1-设计令牌">1. 设计令牌</h2><h3 id="1-1-颜色">1.1 颜色</h3><div class='table-wrap'><table><thead><tr><th>令牌</th><th>值</th><th>用途</th></tr></thead><tbody><tr><td><code>--ink</code></td><td><code>#0C0C0C</code></td><td>黄底上的文字与徽记</td></tr><tr><td><code>--bg-void</code></td><td><code>#050608</code></td><td>舞台最外圈</td></tr><tr><td><code>--panel</code></td><td><code>#0F1012</code></td><td>信息卡底</td></tr><tr><td><code>--panel-2</code></td><td><code>#16181B</code></td><td>卡内次级块</td></tr><tr><td><code>--row</code></td><td><code>#212326</code></td><td>条目底</td></tr><tr><td><code>--line</code></td><td><code>rgba(255,255,255,.10)</code></td><td>描边、分隔线</td></tr><tr><td><code>--text-1</code></td><td><code>#FFFFFF</code></td><td>主文字</td></tr><tr><td><code>--text-2</code></td><td><code>#B9BEC4</code></td><td>次文字</td></tr><tr><td><code>--text-3</code></td><td><code>#8A9097</code></td><td>标签、注释</td></tr><tr><td><code>--yellow</code></td><td><code>#FFD60A</code></td><td>当前选中：页签、命途标签、星形徽章</td></tr><tr><td><code>--accent</code></td><td>命途主色</td><td>命途胶囊、粒子、道具辉光</td></tr><tr><td><code>--bg-from</code> / <code>--bg-to</code></td><td>命途背景色</td><td>舞台径向渐变</td></tr></tbody></table></div><p>命途色值在 <code>src/data/paths.ts</code>，由页面路由决定当前命途，切换页面时更新这些变量。</p><h3 id="1-2-字体">1.2 字体</h3><div class='table-wrap'><table><thead><tr><th>令牌</th><th>值</th></tr></thead><tbody><tr><td><code>--font-cn</code></td><td><code>&quot;Noto Sans SC&quot;, &quot;Source Han Sans SC&quot;, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, sans-serif</code></td></tr><tr><td><code>--font-en</code></td><td><code>&quot;Anton&quot;, &quot;Impact&quot;, &quot;Haettenschweiler&quot;, &quot;Arial Narrow&quot;, sans-serif</code></td></tr><tr><td><code>--font-num</code></td><td><code>ui-monospace, &quot;Cascadia Mono&quot;, Consolas, monospace</code></td></tr></tbody></table></div><ul><li style='margin-left:0px'>英文展示字体用自托管的 Anton（<code>public/fonts/anton-latin-400-normal.woff2</code>，OFL 许可），<code>@font-face</code> 声明 <code>font-display: swap</code>。<strong>不要引用 Google Fonts 线上地址</strong>（国内访问不稳定）。</li><li style='margin-left:0px'>中文不内嵌字体文件，用系统字体栈；标题字重 700（系统有 900 时用 900）。</li></ul><p>字号（桌面）：</p><div class='table-wrap'><table><thead><tr><th>角色</th><th>字号 / 行高</th><th>字重</th><th>字距</th><th>字体</th></tr></thead><tbody><tr><td>页面大标题（中文）</td><td>84px / 0.95</td><td>900</td><td>0</td><td>cn</td></tr><tr><td>标题英文</td><td>26px / 1</td><td>700</td><td>.32em</td><td>cn</td></tr><tr><td>卡片小标签</td><td>15px / 1</td><td>700</td><td>.34em</td><td>cn</td></tr><tr><td>命途胶囊</td><td>22px / 1</td><td>700</td><td>.02em</td><td>cn</td></tr><tr><td>条目文字</td><td>19px / 1.2</td><td>700</td><td>0</td><td>cn</td></tr><tr><td>页签</td><td>26px / 1</td><td>900</td><td>.04em</td><td>cn</td></tr><tr><td>命途标签 <code>PATH / …</code></td><td>22px / 1</td><td>400</td><td>.08em</td><td>en</td></tr><tr><td>竖排英文</td><td>96px / 1</td><td>400</td><td>.06em</td><td>en</td></tr><tr><td>数字</td><td>同所在行</td><td>700</td><td>0</td><td>num</td></tr></tbody></table></div><h3 id="1-3-形状与间距">1.3 形状与间距</h3><ul><li style='margin-left:0px'>斜切角 <code>--skew: -12deg</code>：色带、当前页签、命途标签统一使用。</li><li style='margin-left:0px'>圆角：卡片 26px；条目 8px；胶囊 999px；徽记 50%。</li><li style='margin-left:0px'>间距基数 8px；卡片内边距 44px 48px；条目高 38px、间距 9px。</li><li style='margin-left:0px'>阴影：卡片 <code>0 30px 80px rgba(0,0,0,.55)</code>；星形徽章硬投影 <code>5px 5px 0 #000</code>。</li><li style='margin-left:0px'>描边：常规 1px <code>--line</code>；强调 2px。</li></ul><h3 id="1-4-动效">1.4 动效</h3><div class='table-wrap'><table><thead><tr><th>令牌</th><th>值</th></tr></thead><tbody><tr><td><code>--ease-out</code></td><td><code>cubic-bezier(.16, 1, .3, 1)</code></td></tr><tr><td><code>--ease-in-out</code></td><td><code>cubic-bezier(.65, 0, .35, 1)</code></td></tr><tr><td><code>--ease-back</code></td><td><code>cubic-bezier(.34, 1.56, .64, 1)</code></td></tr><tr><td>微交互</td><td>160ms</td></tr><tr><td>面板入场</td><td>420ms</td></tr><tr><td>过场总长</td><td>1400ms</td></tr></tbody></table></div><h2 id="2-页面结构">2. 页面结构</h2><p>每页由两层组成：</p><pre><code>&lt;Stage /&gt;                 持久层（transition:persist），全屏，不随页面替换
+  [data-layer=&quot;bg&quot;]       背景各层
+  [data-layer=&quot;char&quot;]     角色层 + 道具层
+&lt;div data-ui&gt;             页面 UI（随页面替换）
+  &lt;TopBar /&gt; &lt;PathSwitcher /&gt; &lt;InfoCard /&gt; &lt;Tabs /&gt; &lt;PathTag /&gt; &lt;StarBadge /&gt;
+&lt;div id=&quot;wipe&quot; /&gt;         过场遮罩（持久，默认不可见）</code></pre><ul><li style='margin-left:0px'>舞台、角色、遮罩在所有页面里是<strong>同一个 DOM 节点</strong>，用 <code>transition:persist</code> 保持。</li><li style='margin-left:0px'>页面切换时只替换 <code>[data-ui]</code> 里的内容。</li><li style='margin-left:0px'>当前命途写在该节点属性上：<code>data-path=&quot;&lt;id&gt;&quot;</code>，CSS 变量由它决定（建议在 <code>&lt;html&gt;</code> 或 <code>&lt;body&gt;</code> 上设 <code>data-path</code>）。</li></ul><h2 id="3-舞台层">3. 舞台层</h2><div class='table-wrap'><table><thead><tr><th>子层</th><th>规格</th></tr></thead><tbody><tr><td><code>.bg-base</code></td><td><code>radial-gradient(120% 90% at 36% 62%, var(--bg-from) 0%, var(--bg-to) 55%, var(--bg-void) 100%)</code></td></tr><tr><td><code>.bg-band</code></td><td>左侧斜切色带：<code>left:-6vw; top:-10vh; width:26vw; height:120vh; transform:skewX(-12deg)</code>；底色 <code>var(--accent)</code>，不透明度 .88；上叠点阵 <code>radial-gradient(rgba(0,0,0,.28) 1.5px, transparent 1.6px) 0 0/10px 10px</code></td></tr><tr><td><code>.bg-film</code></td><td>胶片条：<code>left:0; width:84px; height:100vh; background:#0B0B0C</code>；齿孔用 <code>repeating-linear-gradient</code> 做 14×20px 圆角孔、间距 34px</td></tr><tr><td><code>.bg-stars</code></td><td><code>&lt;canvas&gt;</code> 粒子：≤ 80 个点，颜色 <code>var(--accent)</code>，缓慢闪烁；鼠标移动时整体视差 ±6px；<code>prefers-reduced-motion</code> 时静止</td></tr><tr><td><code>.bg-word</code></td><td>右侧竖排英文：<code>right:36px; top:230px; font:96px var(--font-en); writing-mode:vertical-rl; transform:rotate(180deg); color:rgba(255,255,255,.07)</code></td></tr><tr><td><code>.bg-emblem</code></td><td>右下大号徽记水印：<code>right:-40px; bottom:-60px; width:520px; opacity:.05</code></td></tr><tr><td><code>.bg-grain</code></td><td>暗角 <code>radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55) 100%)</code> + 细噪点（SVG feTurbulence，不透明度 .04）</td></tr></tbody></table></div><p>色带在角色身后，胶片条在最左缘、盖在色带上面。</p><h2 id="4-角色层">4. 角色层</h2><pre><code>[data-layer=&quot;char&quot;] {
+  position: absolute; bottom: 0; left: 36%;
+  transform: translateX(-50%);
+  height: 100vh; aspect-ratio: 16 / 15;
+}
+[data-layer=&quot;char&quot;] img { position: absolute; inset: 0; width: 100%; height: 100%; }</code></pre><ul><li style='margin-left:0px'>两张图完全重合：<code>img.char</code>（角色，<strong>已含道具</strong>）和 <code>img.weapon</code>（道具层，<strong>只在过场时显示，静止时隐藏</strong>）。</li><li style='margin-left:0px'><code>img.weapon</code> 加辉光：<code>filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 70%, transparent))</code>，让深色道具在暗底上能看清。</li><li style='margin-left:0px'>脚下投影：<code>ellipse</code> 伪元素，宽 46%、高 5%，<code>background: radial-gradient(closest-side, rgba(0,0,0,.65), transparent)</code>，位于角色脚底下方 2%。</li><li style='margin-left:0px'>角色图加载失败：显示 CSS 占位剪影（人形 <code>clip-path</code> 多边形，<code>background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 35%, #111), #0b0c0f)</code>），不显示破图图标。道具图加载失败直接隐藏。</li><li style='margin-left:0px'>角色入场（首屏）：从 <code>translateY(4%) scale(.98)</code>、不透明度 0 过渡到原位，640ms <code>--ease-out</code>。</li></ul><h2 id="5-顶栏">5. 顶栏</h2><ul><li style='margin-left:0px'>容器：<code>top:28px; left:64px; right:64px; height:56px</code>，两端对齐。</li><li style='margin-left:0px'>左簇：星形徽章（40px，黄）+ 站点名胶囊（黑底、1px 白描边、圆角 999px、<code>font:26px var(--font-en)</code>）+ 页面名胶囊（同款，文字如 <code>首页 · HOME</code>）。</li><li style='margin-left:0px'>右簇：3 个描边胶囊（GitHub、邮箱、所在地），黑底 <code>rgba(0,0,0,.55)</code>、1px <code>rgba(255,255,255,.22)</code> 描边、18px 文字、图标 22px。邮箱点击复制并提示&quot;已复制&quot;。</li><li style='margin-left:0px'>移动端只保留星形徽章 + 站点名 + GitHub 图标。</li></ul><h2 id="6-命途切换器">6. 命途切换器</h2><ul><li style='margin-left:0px'>容器：<code>left:110px; bottom:190px</code>，纵向排列，间距 18px，居中对齐。</li><li style='margin-left:0px'>每项：圆形徽记 + 下方中文名。</li><li style='margin-left:20px'>未选中：72px 圆，<code>background: rgba(0,0,0,.35)</code>，<code>box-shadow: inset 0 0 0 1px rgba(255,255,255,.22)</code>；徽记颜色 <code>rgba(255,255,255,.72)</code>；文字 16px <code>--text-3</code>。</li><li style='margin-left:20px'>选中：112px 圆，<code>background:#fff</code>；徽记颜色 <code>--ink</code>；文字 20px <code>--text-1</code>、字重 700；外加 <code>0 0 0 4px color-mix(in srgb, var(--accent) 55%, transparent)</code> 光圈。</li><li style='margin-left:20px'>悬停：<code>transform: scale(1.06)</code>，描边提亮到 <code>rgba(255,255,255,.5)</code>，160ms。</li><li style='margin-left:20px'>聚焦：2px <code>--yellow</code> 外轮廓，偏移 3px。</li><li style='margin-left:0px'>徽记用 CSS 遮罩渲染（SVG 里的 <code>currentColor</code> 在 <code>&lt;img&gt;</code> 中不生效）： <code>background: currentColor; -webkit-mask: url(/emblems/&lt;id&gt;.svg) center/contain no-repeat; mask: …</code></li><li style='margin-left:0px'>每项是 <code>&lt;a href&gt;</code>，指向该命途的路由；<code>aria-current=&quot;page&quot;</code> 标记当前项。</li><li style='margin-left:0px'>键盘：Tab 可聚焦；上下方向键在五项间移动焦点。</li></ul><h2 id="7-信息卡">7. 信息卡</h2><ul><li style='margin-left:0px'>容器：<code>right:100px; top:186px; width:min(800px, 42vw); max-height:calc(100vh - 330px)</code>；底色 <code>linear-gradient(180deg, #141619, #0C0D0F)</code>；圆角 26px；1px <code>--line</code> 描边；阴影见 1.3；内边距 44px 48px；内容超出时内部滚动（滚动条细、颜色 <code>--row</code>）。</li><li style='margin-left:0px'>结构（自上而下）：</li><li style='margin-left:20px'>小标签：<code>AGENT INFO</code>（15px，字距 .34em，<code>--text-3</code>）。每页可换文案，如 <code>PROJECT INFO</code>、<code>POST INFO</code>。</li><li style='margin-left:20px'>标题行：中文大标题（84px）+ 右侧基线对齐的英文（26px，字距 .32em，<code>--text-2</code>）。</li><li style='margin-left:20px'>命途行：命途胶囊（<code>background: var(--accent)</code>，文字 <code>--ink</code>，圆角 999px，高 46px，内边距 0 20px）+ 右侧 <code>DESTRUCTION / 物理</code>（22px，<code>--text-2</code>）。</li><li style='margin-left:20px'>星级行：5 枚黄色五角星（每枚 26px，间距 8px）。语义是&quot;完成度&quot;，每页可给 3~5 颗。</li><li style='margin-left:20px'>内容区：条目列表或正文。条目：<code>background: var(--row)</code>，圆角 8px，高 38px，左右内边距 14px，左标签 <code>--text-2</code>、右值 <code>--text-1</code>，数字用 <code>--font-num</code>。</li><li style='margin-left:20px'>底部分隔线（1px <code>--line</code>）+ 一行签名：左 <code>终结技</code>（<code>--accent</code>）+ 右文案（<code>--text-2</code>）。</li><li style='margin-left:0px'>入场：卡片从右侧 40px 滑入，420ms <code>--ease-out</code>；条目逐行错开 40ms。</li></ul><h2 id="8-底部页签">8. 底部页签</h2><ul><li style='margin-left:0px'>容器：<code>right:100px; bottom:28px; width:min(1000px, 52vw); height:84px</code>，三项等宽；顶边 2px <code>rgba(255,255,255,.16)</code>。</li><li style='margin-left:0px'>未选中：文字 26px、字重 900、<code>--text-1</code>，悬停时变黄。</li><li style='margin-left:0px'>选中：黄底平行四边形（<code>transform: skewX(-12deg)</code>，圆角 10px），文字 <code>--ink</code>；切换时黄块在三项间滑动 320ms <code>--ease-in-out</code>。</li><li style='margin-left:0px'>页签切换只换卡片内容区，不换页面、不触发过场。</li></ul><h2 id="9-命途标签与星形徽章">9. 命途标签与星形徽章</h2><ul><li style='margin-left:0px'>命途标签：<code>left:110px; bottom:146px</code>；黄底平行四边形（<code>skewX(-12deg)</code>，圆角 8px，内边距 12px 22px），文字 <code>PATH / DESTRUCTION</code>（22px <code>--font-en</code>，<code>--ink</code>）。切换页面时文字换成新命途。</li><li style='margin-left:0px'>星形徽章：<code>left:84px; bottom:64px; width:96px; height:96px</code>；黄色 16 角爆炸星形（SVG），中心是站点首字母（<code>--ink</code>，40px <code>--font-en</code>），硬投影 <code>5px 5px 0 #000</code>；悬停时旋转 20°。</li></ul><h2 id="10-响应式">10. 响应式</h2><div class='table-wrap'><table><thead><tr><th>断点</th><th>变化</th></tr></thead><tbody><tr><td>≥ 1100px</td><td>桌面布局，如上</td></tr><tr><td>768–1099px</td><td>角色 <code>left:30%</code>、高 92vh；卡片 <code>right:40px; width:46vw</code>，标题 60px；页签宽度 46vw；色带 20vw；竖排英文 64px</td></tr><tr><td>&lt; 768px</td><td>角色在上：<code>top:56px; left:50%; height:46vh; bottom:auto</code>；切换器变横向 5 枚（52px，间距 10px）居中于 <code>top:64px</code>；卡片变底部面板：<code>left:0; right:0; bottom:0; top:auto; width:auto; max-height:48vh</code>，圆角 24px 24px 0 0，内边距 24px；页签移入卡片顶部（高 52px，文字 20px）；命途标签隐藏；星形徽章 64px 置于卡片右上角；顶栏 <code>left:16px; right:16px</code></td></tr></tbody></table></div><h2 id="11-过场动画分镜-t4-实现-t3-预留钩子">11. 过场动画分镜（T4 实现，T3 预留钩子）</h2><p>总长 1400ms。点击切换器里的另一命途时触发。</p><div class='table-wrap'><table><thead><tr><th>时间</th><th>阶段</th><th>画面</th></tr></thead><tbody><tr><td>0–350ms</td><td>丢弃</td><td>道具层以 <code>hand</code> 锚点为轴心：先向上抛起 6%，再带旋转（+70°）和重力下坠 60vh，同时不透明度降到 0；留下 3 个残影（主题色、间隔 40ms）；角色层瞬间变剪影（<code>filter: brightness(0)</code> + 主题色外发光）；遮罩 <code>#wipe</code>（黑底、右侧黄边、斜切 -12°）从左向右扫入</td></tr><tr><td>350–700ms</td><td>换页</td><td>遮罩盖住画面时完成页面内容替换；背景渐变与粒子颜色过渡到新命途（300ms）</td></tr><tr><td>700–1200ms</td><td>拾取</td><td>新命途道具从画外右下方沿弧线飞到手部锚点（<code>offset-path</code> 或关键帧），由 1.35 倍缩到 1、旋转归零；落点爆出一圈主题色冲击环和 8 颗火花；剪影还原为新角色</td></tr><tr><td>1200–1400ms</td><td>收束</td><td>信息卡逐行滑入；竖排英文淡入；选中徽记 <code>scale(.8) → 1</code>（<code>--ease-back</code>）</td></tr></tbody></table></div><ul><li style='margin-left:0px'>道具层静止时隐藏；过场开始时在原位显现。角色图已含道具，剪影阶段（<code>brightness(0)</code>）负责遮住换图。</li><li style='margin-left:0px'>连续快速切换：打断当前过场，从&quot;换页&quot;阶段直接开始新过场。</li><li style='margin-left:0px'><code>prefers-reduced-motion: reduce</code>：跳过所有位移和旋转，改为 200ms 淡入淡出。</li><li style='margin-left:0px'>详情页（博客文章、项目详情）沿用所属页面命途，不触发过场。</li></ul><h2 id="12-状态与可访问性">12. 状态与可访问性</h2><ul><li style='margin-left:0px'>所有可交互元素都有 <code>:hover</code>、<code>:focus-visible</code>（2px <code>--yellow</code> 轮廓，偏移 3px）、<code>:active</code>（<code>scale(.97)</code>）状态。</li><li style='margin-left:0px'>正文对比度 ≥ 4.5:1；<code>--text-3</code> 只用于 ≥ 15px 的标签。</li><li style='margin-left:0px'>切换器每项有 <code>aria-label=&quot;命途·毁灭&quot;</code>；当前项 <code>aria-current=&quot;page&quot;</code>。</li><li style='margin-left:0px'>页面语言 <code>lang=&quot;zh-CN&quot;</code>；每页有唯一 <code>&lt;title&gt;</code> 和 <code>&lt;meta name=&quot;description&quot;&gt;</code>。</li><li style='margin-left:0px'>尊重 <code>prefers-reduced-motion</code>。</li></ul><h2 id="13-素材契约">13. 素材契约</h2><pre><code>public/assets/paths/&lt;id&gt;/char.webp    1600×1500 透明底，角色已含道具（不进公开仓库）
+public/assets/paths/&lt;id&gt;/weapon.webp  1600×1500 透明底，与 char 逐像素对齐，只在过场时显示（不进公开仓库）
+public/emblems/&lt;id&gt;.svg               自绘命途徽记（随仓库提交）
+public/fonts/anton-latin-400-normal.woff2
+src/data/paths.ts                     命途数据；hand = 道具握点（画布内 %）</code></pre><ul><li style='margin-left:0px'>角色层和道具层<strong>同一画布、逐像素对齐</strong>；静止时只显示角色层，道具层隐藏。</li><li style='margin-left:0px'><code>hand</code> 是道具握点在画布内的相对坐标，过场动画以它为轴心。</li><li style='margin-left:0px'>角色图来自用户提供的五张效果图：先清理界面元素，再去背景，按头部大小归一后放进统一画布；道具层由图像模型按同样风格单独生成后摆到握点。<code>hand</code> 已按新素材更新。</li></ul><h2 id="14-t3-验收清单">14. T3 验收清单</h2><ul><li class='is-todo' style='margin-left:0px'>☐ 1920×1080 截图：各元素位置与本规格一致，角色不被卡片遮挡。</li><li class='is-todo' style='margin-left:0px'>☐ 390×844 截图：角色在上、卡片在下，切换器横向可点。</li><li class='is-todo' style='margin-left:0px'>☐ 五个页面命途色、命途名、道具、竖排英文各不相同且与 <code>paths.ts</code> 一致。</li><li class='is-todo' style='margin-left:0px'>☐ 切换页面时舞台和角色不闪白、不重载。</li><li class='is-todo' style='margin-left:0px'>☐ 角色图加载失败时显示占位剪影。</li><li class='is-todo' style='margin-left:0px'>☐ 浏览器控制台无报错。</li></ul>
+  </main>
+</div>
+<a class="top" href="#">↑ 回到顶部</a>
+</body>
+</html>

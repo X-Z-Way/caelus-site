@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>计划书 · caelus-site</title>
+<style>
+:root {
+  --paper: #fbf8f1;
+  --ink: #26221c;
+  --ink-2: #5b5448;
+  --line: #e2d9c8;
+  --accent: #a8532f;
+  --code-bg: #f2ecdf;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.95 "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+.wrap { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 48px; max-width: 1240px; margin: 0 auto; padding: 40px 32px 120px; }
+nav { position: sticky; top: 32px; align-self: start; max-height: calc(100vh - 64px); overflow: auto; font-size: 14px; }
+nav .nav-title { font-weight: 700; letter-spacing: .12em; color: var(--ink-2); margin-bottom: 12px; }
+nav ul { list-style: none; margin: 0; padding: 0; }
+nav li { margin: 6px 0; line-height: 1.5; }
+nav li.toc-l3 { padding-left: 14px; font-size: 13px; }
+nav a { color: var(--ink-2); text-decoration: none; }
+nav a:hover { color: var(--accent); }
+main { min-width: 0; }
+header.doc { border-bottom: 2px solid var(--line); padding-bottom: 18px; margin-bottom: 28px; }
+header.doc h1 { font-size: 34px; margin: 0 0 8px; letter-spacing: .02em; }
+header.doc .meta { color: var(--ink-2); font-size: 13px; }
+h1, h2, h3, h4 { line-height: 1.4; margin: 1.8em 0 .6em; }
+h1 { font-size: 30px; }
+h2 { font-size: 24px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+h3 { font-size: 19px; }
+h4 { font-size: 17px; color: var(--ink-2); }
+p { margin: .8em 0; }
+ul, ol { padding-left: 1.4em; }
+li { margin: .35em 0; }
+li.is-done { color: var(--ink-2); }
+a { color: var(--accent); }
+code { background: var(--code-bg); padding: 2px 6px; border-radius: 5px; font-family: ui-monospace, Consolas, monospace; font-size: .9em; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow: auto; }
+pre code { background: none; padding: 0; }
+blockquote { margin: 1em 0; padding: 10px 16px; border-left: 3px solid var(--accent); background: #f4eee2; color: var(--ink-2); }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+.table-wrap { overflow-x: auto; margin: 1em 0; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; vertical-align: top; }
+th { background: #f1e9da; font-weight: 700; }
+tbody tr:nth-child(even) { background: #f7f2e8; }
+.top { position: fixed; right: 24px; bottom: 24px; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 10px 16px; font-size: 14px; text-decoration: none; color: var(--ink-2); box-shadow: 0 6px 18px rgba(0,0,0,.08); }
+@media (max-width: 980px) {
+  .wrap { grid-template-columns: 1fr; gap: 20px; padding: 24px 18px 100px; }
+  nav { position: static; max-height: none; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: #f6f0e4; }
+  header.doc h1 { font-size: 26px; }
+  h2 { font-size: 21px; }
+}
+@media print {
+  nav, .top { display: none; }
+  .wrap { display: block; padding: 0; }
+  body { background: #fff; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <div class="nav-title">目录</div>
+    <ul>
+<li class="toc-l2"><a href="#1-现状盘点">1. 现状盘点</a></li>
+<li class="toc-l3"><a href="#1-1-素材-都在-个人网站-hsr_caelus-下">1.1 素材（都在 个人网站/hsr_caelus/ 下）</a></li>
+<li class="toc-l3"><a href="#1-2-环境">1.2 环境</a></li>
+<li class="toc-l2"><a href="#2-视觉方向-mavis-负责">2. 视觉方向（Mavis 负责）</a></li>
+<li class="toc-l3"><a href="#2-1-从绝区零界面提炼的规则-只借风格">2.1 从绝区零界面提炼的规则（只借风格）</a></li>
+<li class="toc-l3"><a href="#2-2-五命途主题">2.2 五命途主题</a></li>
+<li class="toc-l3"><a href="#2-3-页面版式-1920-1080-基准">2.3 页面版式（1920×1080 基准）</a></li>
+<li class="toc-l3"><a href="#2-4-过场动画分镜-命途切换-约-1-3-秒">2.4 过场动画分镜（命途切换，约 1.3 秒）</a></li>
+<li class="toc-l3"><a href="#2-5-素材契约">2.5 素材契约</a></li>
+<li class="toc-l2"><a href="#3-架构-公开站-github">3. 架构（公开站 + GitHub）</a></li>
+<li class="toc-l2"><a href="#4-分工与协作协议">4. 分工与协作协议</a></li>
+<li class="toc-l2"><a href="#5-任务块">5. 任务块</a></li>
+<li class="toc-l2"><a href="#6-完成定义-达成即收口">6. 完成定义（达成即收口）</a></li>
+<li class="toc-l2"><a href="#7-风险">7. 风险</a></li>
+<li class="toc-l2"><a href="#8-确认结果-2026-12-06">8. 确认结果（2026-12-06）</a></li>
+    </ul>
+  </nav>
+  <main>
+    <header class="doc">
+      <h1>计划书</h1>
+      <div class="meta">来源：docs/计划书.md · 生成于 2026-12-08</div>
+    </header>
+<blockquote>版本 v1.1 · 2026-12-06 · 状态：<strong>方向已确认，T1/T2 进行中</strong>  <strong>目标</strong>：做一个可公开、链接 GitHub 的个人网站。视觉走绝区零风格（只借风格，不用它的人物和 UI 素材）。 5 个页面，每个页面的开拓者是一个不同的命途；切换页面时播放一段过场动画——开拓者丢掉当前命途的道具，再拿起新页面对应命途的道具。  <strong>分工</strong>：Mavis 负责视觉呈现（设计规格、素材处理、截图验收）；DeepSeek 负责全部代码实现；你负责方向确认和两端中转。</blockquote><hr /><h2 id="1-现状盘点">1. 现状盘点</h2><h3 id="1-1-素材-都在-个人网站-hsr_caelus-下">1.1 素材（都在 <code>个人网站/hsr_caelus/</code> 下）</h3><div class='table-wrap'><table><thead><tr><th>素材</th><th>位置</th><th>规格</th><th>用途</th></tr></thead><tbody><tr><td>官方立绘 ×5</td><td><code>立绘_穹/</code></td><td>1400×1400，带场景背景，人物偏小</td><td>仅占位；公开使用有版权风险</td></tr><tr><td>三渲二渲染 ×5</td><td><code>主页设计稿/渲染输入/</code></td><td>1100×1100 透明底，A-pose，无武器，五张几乎一样</td><td>占位角色</td></tr><tr><td>同谐定帧</td><td><code>final_v5.png</code></td><td>1200×1500 透明底，有姿势、戴礼帽、无武器</td><td>同谐页主视觉候选</td></tr><tr><td>三视图 ×5 命途</td><td><code>三视图/</code></td><td>800×1300 白底 A-pose，正/背/左/右，无武器</td><td>建模参考、占位</td></tr><tr><td>武器单件 ×7</td><td><code>三视图/武器_单件/</code></td><td>800×800 白底：球棒、炎枪、荧光棒、双节棍、短双棒、书、笔</td><td>过场动画的&quot;道具精灵&quot;（需抠掉白底）</td></tr><tr><td>武器渲染</td><td><code>三视图/&lt;命途&gt;/武器_*.png</code></td><td>800×800，部分带透明通道</td><td>同上</td></tr><tr><td>效果图 ×5</td><td>本次对话附件</td><td>角色持械 + 命途徽记 + 绝区零式界面</td><td><strong>视觉基准</strong>，不直接入站</td></tr><tr><td>绝区零参考图</td><td><code>zzz_ui_images/</code></td><td>角色培养界面截图</td><td><strong>仅风格参考</strong>，不直接入站</td></tr><tr><td>MMD 模型</td><td><code>MMD模型_获取包/按命途整理/</code></td><td>pmx，5 命途</td><td>只作渲染来源，<strong>不入站</strong></td></tr></tbody></table></div><h3 id="1-2-环境">1.2 环境</h3><ul><li style='margin-left:0px'>本机<strong>没有</strong> Node.js / npm / Git；有 winget、Python 3.8 + 3.14（已装 Pillow）。</li><li style='margin-left:0px'>DeepSeek：桌面客户端（Harness，带工作区和 bash）。API Key 返回 401，已弃用，改为<strong>人工中转</strong>。</li></ul><hr /><h2 id="2-视觉方向-mavis-负责">2. 视觉方向（Mavis 负责）</h2><h3 id="2-1-从绝区零界面提炼的规则-只借风格">2.1 从绝区零界面提炼的规则（只借风格）</h3><ul><li style='margin-left:0px'><strong>底</strong>：近黑 <code>#090A0B</code> + 低对比图形纹理 + 细噪点。</li><li style='margin-left:0px'><strong>强调色</strong>：高饱和黄 <code>#FFD60A</code>（当前页签、徽章、星级）；每页再叠一个命途主色。</li><li style='margin-left:0px'><strong>斜切</strong>：所有带速度感的元素统一 <code>-12°</code> 斜切（色带、页签、分割线）。</li><li style='margin-left:0px'><strong>胶片齿孔条</strong>：左缘竖条，用 CSS 绘制。</li><li style='margin-left:0px'><strong>字体</strong>：中文粗黑体（思源黑体 Heavy / 微软雅黑 Bold）；英文用压缩粗斜体（Anton / Impact 类）；小标签拉开字距。</li><li style='margin-left:0px'><strong>信息卡</strong>：<code>#0F1012</code> 圆角 26px + 1px 半透明描边；条目 <code>#212326</code>，左标签右数值。</li><li style='margin-left:0px'><strong>禁止</strong>：绝区零人物、绝区零 UI 截图/logo/文字、崩铁 UI 截图。全部界面用 HTML/CSS/SVG 重画。</li></ul><h3 id="2-2-五命途主题">2.2 五命途主题</h3><div class='table-wrap'><table><thead><tr><th>命途</th><th>英文</th><th>属性</th><th>主色</th><th>背景</th><th>道具</th></tr></thead><tbody><tr><td>毁灭</td><td>DESTRUCTION</td><td>物理</td><td><code>#96D6FF</code></td><td>深蓝星空</td><td>球棒</td></tr><tr><td>存护</td><td>PRESERVATION</td><td>火</td><td><code>#FF7A2F</code></td><td>暗红橙</td><td>炎枪</td></tr><tr><td>同谐</td><td>HARMONY</td><td>虚数</td><td><code>#FFD23F</code></td><td>深金紫</td><td>礼帽（+手杖）</td></tr><tr><td>欢愉</td><td>ELATION</td><td>雷</td><td><code>#C77DFF</code></td><td>深紫蓝</td><td>荧光棒</td></tr><tr><td>记忆</td><td>REMEMBRANCE</td><td>冰</td><td><code>#6BE3FF</code></td><td>蓝紫粉</td><td>羽毛笔 + 书</td></tr></tbody></table></div><p>（主色与终结技文案沿用你之前设计稿里的设定。）</p><h3 id="2-3-页面版式-1920-1080-基准">2.3 页面版式（1920×1080 基准）</h3><ul><li style='margin-left:0px'><strong>舞台层（跨页持久）</strong>：全屏命途渐变 + 星空粒子 + 左侧斜切主题色带与胶片条 + 右侧竖排英文命途名（透明度约 6%）。</li><li style='margin-left:0px'><strong>角色层（跨页持久）</strong>：透明底三渲二定帧，底部出血，站位画面左中，脚下椭圆投影。</li><li style='margin-left:0px'><strong>顶栏</strong>：左 = 站点徽章 + 页面名胶囊；右 = 社交/状态胶囊（GitHub、邮箱、所在地）。</li><li style='margin-left:0px'><strong>命途切换器</strong>：左下纵向 5 枚圆形徽记；当前命途放大为白色圆盘 + 徽记 + 中文名，其余半透明。</li><li style='margin-left:0px'><strong>信息卡</strong>：右侧，宽约 42%。小标题 → 页面大标题（中文 + 英文）→ 命途胶囊 → 内容区 → 底部分隔线 + 一行签名。</li><li style='margin-left:0px'><strong>底部页签</strong>：每页 2~3 个子标签，当前项黄底斜切胶囊。</li><li style='margin-left:0px'><strong>左下</strong>：黄色 <code>PATH / DESTRUCTION</code> 命途指示条。</li><li style='margin-left:0px'><strong>移动端</strong>：角色在上半屏，信息卡变底部面板，切换器变横向 5 枚。</li></ul><h3 id="2-4-过场动画分镜-命途切换-约-1-3-秒">2.4 过场动画分镜（命途切换，约 1.3 秒）</h3><div class='table-wrap'><table><thead><tr><th>时间</th><th>阶段</th><th>画面</th></tr></thead><tbody><tr><td>0–350ms</td><td>丢弃</td><td>当前命途的道具精灵从手部锚点脱手，旋转下坠并带主题色拖尾；角色瞬间转为剪影；斜切黑黄遮罩从左扫入</td></tr><tr><td>350–700ms</td><td>换页</td><td>遮罩下完成页面内容替换；背景渐变与粒子颜色过渡到新命途</td></tr><tr><td>700–1200ms</td><td>拾取</td><td>新命途道具从画外沿弧线飞到手部锚点，落点爆出主题色冲击环；剪影还原为新命途角色</td></tr><tr><td>1200–1400ms</td><td>收束</td><td>信息卡逐行滑入，竖排英文淡入，当前徽记弹跳放大</td></tr></tbody></table></div><ul><li style='margin-left:0px'>系统开启&quot;减少动态效果&quot;时降级为 200ms 淡入淡出。</li><li style='margin-left:0px'>详情页（如博客文章页）沿用所属页面的命途，不触发过场。</li></ul><h3 id="2-5-素材契约">2.5 素材契约</h3><pre><code>public/assets/paths/&lt;id&gt;/char.webp     透明底角色定帧（持械），长边 ≤ 2000px，≤ 400KB
+public/assets/paths/&lt;id&gt;/weapon.webp   道具精灵（透明底），512×512
+public/assets/paths/&lt;id&gt;/emblem.svg    命途徽记（Mavis 绘制）
+src/data/paths.ts                      每命途：id / 中文名 / 英文 / 属性 / 主色 / 手部锚点(x%,y%) / 道具角度</code></pre><p>手部锚点用角色图内的相对坐标，换素材时只需改两个数字。</p><hr /><h2 id="3-架构-公开站-github">3. 架构（公开站 + GitHub）</h2><p><strong>推荐：Astro 5 + TypeScript + 原生 CSS + GitHub Actions → GitHub Pages</strong></p><ul><li style='margin-left:0px'>纯静态：没有后端、没有数据库，GitHub Pages 免费托管。</li><li style='margin-left:0px'>Astro <code>&lt;ClientRouter /&gt;</code>（View Transitions）让舞台层和角色层跨页持久，过场动画不会闪白。</li><li style='margin-left:0px'>博客和作品用 Content Collections（Markdown），加文章只需加一个文件再推送。</li><li style='margin-left:0px'>主题用 CSS 变量，切命途只换一组变量。</li></ul><p><strong>备选（不装 Node 时）：零构建静态 HTML/CSS/JS</strong>，五页各一个 HTML，共享 CSS/JS，GitHub Pages 直接托管。</p><p><strong>素材托管（按你的选择：公开仓库只放代码）</strong></p><ul><li style='margin-left:0px'>角色图和道具图放 <code>public/assets/paths/</code>，并写进 <code>.gitignore</code>，不提交到公开仓库。</li><li style='margin-left:0px'>线上通过环境变量 <code>PUBLIC_ASSET_BASE</code> 指向私有仓库或图床的地址；本地开发留空，走站内路径。</li><li style='margin-left:0px'>命途徽记是我自绘的 SVG，随代码一起提交。</li><li style='margin-left:0px'>角色图加载失败时显示 CSS 占位剪影，线上不会出破图。</li></ul><p><strong>硬约束</strong></p><ul><li style='margin-left:0px'>不引入 React/Vue 等运行时框架；动画用 Web Animations API + CSS。</li><li style='margin-left:0px'>图片用 WebP；所有路径支持 <code>base</code>（仓库名作为子路径时也能跑）。</li><li style='margin-left:0px'>不使用绝区零/崩铁 UI 截图，不提交 MMD 模型文件。</li></ul><hr /><h2 id="4-分工与协作协议">4. 分工与协作协议</h2><div class='table-wrap'><table><thead><tr><th>角色</th><th>负责</th></tr></thead><tbody><tr><td>Mavis</td><td>设计规格（配色/版式/分镜/素材契约）、素材处理（抠图、压缩、锚点）、SVG 徽记、浏览器截图验收、返工单</td></tr><tr><td>DeepSeek</td><td>全部代码：工程脚手架、组件、动画引擎、内容集合、部署配置</td></tr><tr><td>你</td><td>确认方向；把派单贴给 DeepSeek；把回复贴回来</td></tr></tbody></table></div><p><strong>中转流程</strong></p><ol><li style='margin-left:0px'>Mavis 写派单 <code>_dispatch/Tn-名称.prompt.md</code>（自包含：背景 + 规格 + 验收 + 输出格式）。</li><li style='margin-left:0px'>你把整段内容贴进 DeepSeek 客户端。</li><li style='margin-left:0px'>DeepSeek 能访问项目目录就直接写文件；不能就按&quot;每个文件一段代码 + 文件路径标记&quot;输出。</li><li style='margin-left:0px'>你把回复贴回来（或告诉我&quot;已写入&quot;），Mavis 落盘、构建、截图验收。</li><li style='margin-left:0px'>不通过则 Mavis 写返工单 <code>Tn-名称.fix.prompt.md</code>，带截图证据。</li></ol><p><strong>派单规则</strong>：每张派单对应一个任务块；派单前在 <code>docs/进度.md</code> 写明这张单的实际价值贡献。</p><hr /><h2 id="5-任务块">5. 任务块</h2><div class='table-wrap'><table><thead><tr><th>块</th><th>名称</th><th>负责人</th><th>交付物</th><th>验收标准</th></tr></thead><tbody><tr><td>T0</td><td>方向确认</td><td>你 + Mavis</td><td>本计划书、进度文件</td><td>你确认第 8 节 4 个问题</td></tr><tr><td>T1</td><td>设计规格 + 素材处理</td><td>Mavis</td><td><code>docs/设计规格.md</code>、道具精灵、占位角色图、徽记 SVG</td><td>素材符合 2.5 契约</td></tr><tr><td>T1b</td><td>五命途角色图与道具层</td><td>Mavis</td><td>5 张透明底三渲二角色图 + 5 张对齐道具层 + 握点</td><td>观感与用户效果图一致；道具与握点已知</td></tr><tr><td>T2</td><td>架构定稿 + 工程脚手架</td><td>DeepSeek</td><td>可构建工程 + 部署工作流</td><td>构建通过；Pages 预览可访问</td></tr><tr><td>T3</td><td>舞台与界面骨架</td><td>DeepSeek</td><td>五页骨架、主题切换、信息卡、切换器、响应式</td><td>1920×1080 与 390×844 截图与规格一致</td></tr><tr><td>T4</td><td>命途切换过场动画</td><td>DeepSeek</td><td>动画引擎（丢弃 / 换页 / 拾取 / 收束）</td><td>逐帧截图符合 2.4 分镜；reduced-motion 降级生效</td></tr><tr><td>T5</td><td>页面内容与功能</td><td>DeepSeek</td><td>博客、作品集、兴趣、关于、联系；RSS、SEO、站内搜索</td><td>功能可用；内容集中在配置文件里可改</td></tr><tr><td>T6</td><td>部署与收口</td><td>DeepSeek + Mavis</td><td>GitHub 仓库、Actions 自动部署、README</td><td>线上可访问；第 6 节全部打勾</td></tr></tbody></table></div><p>T1 和 T2 在 T0 之后可以并行。</p><hr /><h2 id="6-完成定义-达成即收口">6. 完成定义（达成即收口）</h2><ul><li class='is-todo' style='margin-left:0px'>☐ 五个页面在 GitHub Pages 线上可访问，电脑和手机布局都正常。</li><li class='is-todo' style='margin-left:0px'>☐ 切换页面时播放过场：旧命途道具被丢弃、新命途道具被拿起，角色层不重新加载、不闪白。</li><li class='is-todo' style='margin-left:0px'>☐ 每页的角色命途、道具、配色与 2.2 一致；站上没有绝区零人物和 UI 素材。</li><li class='is-todo' style='margin-left:0px'>☐ 浏览器控制台无报错；构建通过；GitHub Actions 自动部署成功。</li><li class='is-todo' style='margin-left:0px'>☐ 仓库含 README（怎么部署、怎么改内容、怎么换素材）和素材契约。</li><li class='is-todo' style='margin-left:0px'>☐ Mavis 出具逐页截图验收记录，进度文件全部打勾。</li></ul><hr /><h2 id="7-风险">7. 风险</h2><ol><li style='margin-left:0px'><strong>版权</strong>：角色形象和官方立绘归 miHoYo；MMD 模型的使用规则写明&quot;请勿二次配布、请勿用于商业用途&quot;。公开仓库可能被版权方要求下架。缓解：非商用、页脚加同人声明、不提交模型文件、仓库可见性由你决定。</li><li style='margin-left:0px'><strong>素材路线（已调整）</strong>：先用 Blender 脚本渲染了五个命途的定帧，用户验收不通过（姿势僵、道具观感差）。现改为：用户提供的五张效果图 → 图像模型清理界面元素 → 去背景 → 统一画布；道具层由图像模型按同样风格生成。Blender 渲染脚本保留在 <code>tools/blender/</code> 但不再用于站点素材。</li><li style='margin-left:0px'><strong>本机无 Node/Git</strong>：不装就无法本地构建和验收。</li><li style='margin-left:0px'><strong>人工中转成本</strong>：DeepSeek 看不到我的本地文件，除非你把项目目录加进它的工作区；所以派单必须自包含。</li><li style='margin-left:0px'><strong>锚点依赖</strong>：过场动画的&quot;丢弃/拾取&quot;依赖手部锚点，换角色图要重新标注。</li></ol><hr /><h2 id="8-确认结果-2026-12-06">8. 确认结果（2026-12-06）</h2><ol><li style='margin-left:0px'><strong>页面方案</strong>：默认五页 —— 毁灭=首页，存护=作品集，同谐=博客，欢愉=兴趣/生活，记忆=关于我+联系。</li><li style='margin-left:0px'><strong>角色主视觉</strong>：用户是零基础，五张持械定帧改由 Mavis 用 Blender 脚本渲染（T1b）；网站先用占位素材搭起来。</li><li style='margin-left:0px'><strong>本机环境</strong>：允许用 winget 安装 Node.js LTS 和 Git。</li><li style='margin-left:0px'><strong>公开与版权</strong>：公开仓库只放代码；角色素材放私有仓库或图床，通过 <code>PUBLIC_ASSET_BASE</code> 加载。</li></ol>
+  </main>
+</div>
+<a class="top" href="#">↑ 回到顶部</a>
+</body>
+</html>
