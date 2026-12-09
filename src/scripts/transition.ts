@@ -8,6 +8,7 @@ import { navigate } from 'astro:transitions/client';
 import gsap from 'gsap';
 import { CustomEase } from 'gsap/CustomEase';
 import { PATHS } from '../data/paths';
+import { isSaving } from '../lib/net';
 
 type Target = { id: string; route: string; handX: number; handY: number };
 
@@ -300,6 +301,12 @@ function swapChar(target: Target) {
   const { charImg } = els();
   if (!charImg) return;
   charImg.src = assetUrl(`/assets/paths/${target.id}/char.webp`);
+  // 换了页面主题，srcset 也要跟着换，否则手机会继续用旧主题的小图
+  charImg.srcset = [
+    `${assetUrl(`/assets/paths/${target.id}/char-800.webp`)} 800w`,
+    `${assetUrl(`/assets/paths/${target.id}/char-1200.webp`)} 1200w`,
+    `${assetUrl(`/assets/paths/${target.id}/char.webp`)} 1600w`,
+  ].join(', ');
   // 舞台层是 aria-hidden 的装饰，alt 留空
   charImg.alt = '';
   charImg.decode().catch(() => undefined);
@@ -677,7 +684,8 @@ function onClickCapture(e: MouseEvent) {
   // 旋钮转动：换页后 DOM 会重建，所以旋转在换页之前跑完
   if (link.dataset.pathId) link.classList.add('is-turning');
 
-  if (target.samePath) playLight(target.route);
+  // 手机 / 慢网：只播蒙版过场，不下载视频（每次切换能省 1.4–3MB）
+  if (isSaving() || target.samePath) playLight(target.route);
   else playTransition(target);
 }
 
@@ -689,6 +697,8 @@ function primeDiscard() {
   // 第 0 帧（已经拿着新道具的结束帧）在拾取动画之前就露出来。
   // 新页面的丢弃片段由过场收尾的 ensureVideo(discard, newDiscardSrc) 负责加载。
   if (busy) return;
+  // 手机 / 省流量 / 2G-3G：不在首屏预热 1.4MB 的过场视频
+  if (isSaving()) return;
   const { discard } = els();
   if (!discard) return;
   const id = document.body.dataset.path ?? 'destruction';

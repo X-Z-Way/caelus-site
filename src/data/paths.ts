@@ -92,3 +92,6 @@ export const pathById = (id: string): PathDef | undefined =>
 
 /** 素材的站内相对路径（不含素材基址，基址由 src/lib/asset.ts 统一拼接） */
 export const charPath = (p: PathDef): string => `/assets/paths/${p.id}/char.webp`;
+/** 按目标宽度取小图（素材仓库里的 800 / 1200 版本，用于手机省流量） */
+export const charPathAt = (p: PathDef, width: 800 | 1200): string =>
+  `/assets/paths/${p.id}/char-${width}.webp`;

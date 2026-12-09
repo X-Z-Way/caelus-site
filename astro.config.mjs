@@ -11,6 +11,7 @@ export default defineConfig({
   base,
   output: 'static',
   trailingSlash: 'ignore',
-  build: { format: 'directory' },
+  // 样式只有 39KB：直接内联进 HTML，手机少一次往返（约省 150ms）
+  build: { format: 'directory', inlineStylesheets: 'always' },
   devToolbar: { enabled: false },
 });

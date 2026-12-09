@@ -1,5 +1,5 @@
 ---
-import { PATHS, charPath } from '../data/paths';
+import { PATHS, charPath, charPathAt } from '../data/paths';
 import { asset } from '../lib/asset';
 import { EMBLEMS } from '../lib/emblems';
 import Cassettes from './Cassettes.astro';
@@ -12,6 +12,8 @@ const { pathId = 'destruction' } = Astro.props;
 const path = PATHS.find((p) => p.id === pathId) ?? PATHS[0];
 
 const charSrc = asset(charPath(path));
+const charSrc800 = asset(charPathAt(path, 800));
+const charSrc1200 = asset(charPathAt(path, 1200));
 ---
 
 <!-- 舞台层：持久节点（transition:persist），页面切换时整层不重建 -->
@@ -139,11 +141,13 @@ const charSrc = asset(charPath(path));
       class="char__img"
       data-char-img
       src={charSrc}
+      srcset={`${charSrc800} 800w, ${charSrc1200} 1200w, ${charSrc} 1600w`}
+      sizes="(max-width: 767px) 100vw, 1600px"
       alt=""
       decoding="async"
     />
-    <video class="char__video" data-char-video="discard" muted playsinline preload="auto" aria-hidden="true"></video>
-    <video class="char__video" data-char-video="pickup" muted playsinline preload="auto" aria-hidden="true"></video>
+    <video class="char__video" data-char-video="discard" muted playsinline preload="none" aria-hidden="true"></video>
+    <video class="char__video" data-char-video="pickup" muted playsinline preload="none" aria-hidden="true"></video>
     <!-- 收尾蒙版：只盖住角色身后这块屏幕，不遮挡全屏 -->
     <div class="char__mask" data-char-mask aria-hidden="true">
       <span class="char__mask__half char__mask__half--top"></span>

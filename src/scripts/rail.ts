@@ -1,4 +1,4 @@
-﻿/**
+/**
  * 待机水晶铁轨 + 小火车：页面没人操作时，隔一阵在墙面上拉出一条水晶铁轨
  * （左上出现 → 拉伸 → 转圈 → 右下），火车疾驰而过，再由左上到右下逐渐消失。
  */
@@ -165,6 +165,7 @@ function tick() {
   if (Date.now() < nextAllowed) return;
   if (document.body.classList.contains('is-transitioning') || document.body.classList.contains('is-entering')) return;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // 窄屏（手机）不画铁轨火车：省 GPU 与电量\n  if (window.innerWidth < 768) return;
   run().catch(function () {
     running = false;
   });
