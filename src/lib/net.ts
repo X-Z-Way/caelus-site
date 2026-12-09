@@ -22,17 +22,15 @@ export function isPhone(): boolean {
   }
 }
 
-/** 省流量模式（用户自己在浏览器里开的数据节省） */
+/** 省流量或 2G/3G 网络 */
 export function isSlowNet(): boolean {
   const c = connection();
-  return !!c?.saveData;
+  if (!c) return false;
+  if (c.saveData) return true;
+  return c.effectiveType === 'slow-2g' || c.effectiveType === '2g' || c.effectiveType === '3g';
 }
 
-/**
- * 节省模式：不预取素材、不播视频过场。
- * 只按「手机」和「用户手动开的数据节省」判断——不再看 effectiveType，
- * 否则桌面在网络波动时会被误判成 3G，连人物过场都不播。
- */
+/** 节省模式：不预取素材、不播视频过场 */
 export function isSaving(): boolean {
   return isPhone() || isSlowNet();
 }
