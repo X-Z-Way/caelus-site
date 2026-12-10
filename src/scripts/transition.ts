@@ -15,7 +15,7 @@ const RATE = 1;
 const FADE_IN = 0.08;
 /** 视频与背景色共用的交叉淡入时长 */
 const XFADE = 0.5;
-const READY_CAP = 2400;
+const READY_CAP = 1500;
 
 gsap.registerPlugin(CustomEase);
 const EASE = CustomEase.create('zzzSnap', 'M0,0 C0.16,0 0.08,1 1,1');
@@ -191,6 +191,20 @@ function hardNav(route: string) {
   window.location.href = route;
 }
 
+
+/** 放弃一个视频：停掉并清空 src，避免它继续占带宽 */
+function abortVideo(v: HTMLVideoElement | null) {
+  if (!v) return;
+  try {
+    v.pause();
+    v.removeAttribute('src');
+    v.load();
+    v.style.opacity = '0';
+  } catch {
+    /* 忽略 */
+  }
+}
+
 async function ensureVideo(v: HTMLVideoElement, src: string, cap = READY_CAP): Promise<boolean> {
   if (v.getAttribute('src') !== src) {
     v.setAttribute('src', src);
@@ -330,30 +344,34 @@ async function runVideo(target: Target, opts: { skipDrop?: boolean }): Promise<v
   if (!okDiscard && !opts.skipDrop) {
     // 视频没缓冲好：不整页刷新（整页刷新会让目标页丢掉进场动画），退化成「只合蒙版换页」
     char.classList.remove('is-cinema');
-    await maskClose(true);
-    await startNavigate(target);
-    swapChar(target);
-    // 等新立绘就位再拉开蒙版（最多 1.2s）
-    await new Promise<void>((res) => {
-      if (charImg.complete && charImg.naturalWidth > 0) {
-        res();
-        return;
-      }
-      const timer = setTimeout(res, 1200);
-      const done = () => {
-        clearTimeout(timer);
-        res();
-      };
-      charImg.addEventListener('load', done, { once: true });
-      charImg.addEventListener('error', done, { once: true });
-    });
-    clearBases();
-    clearDecorations();
-    maskOpen();
-    document.body.classList.remove('is-transitioning');
-    // 顺手把目标页要用的两段视频预热起来，下一次过场就能播动作
-    ensureVideo(pickup, pickupSrc).catch(() => undefined);
-    ensureVideo(discard, newDiscardSrc).catch(() => undefined);
+    // 关掉还没下完的视频，别再和「下一页 HTML」抢那点带宽
+    abortVideo(discard);
+    abortVideo(pickup);
+    try {
+      await maskClose(true);
+      await startNavigate(target);
+      swapChar(target);
+      // 等新立绘就位再拉开蒙版（慢网最多等 0.4 秒，不能再久，否则看起来像卡死）
+      await new Promise<void>((res) => {
+        if (charImg.complete && charImg.naturalWidth > 0) {
+          res();
+          return;
+        }
+        const timer = setTimeout(res, 400);
+        const done = () => {
+          clearTimeout(timer);
+          res();
+        };
+        charImg.addEventListener('load', done, { once: true });
+        charImg.addEventListener('error', done, { once: true });
+      });
+    } finally {
+      // 不管上面成功与否，都必须把页面恢复成「可点」状态
+      clearBases();
+      clearDecorations();
+      maskOpen();
+      document.body.classList.remove('is-transitioning');
+    }
     return;
   }
   const pickupReady = ensureVideo(pickup, pickupSrc);
@@ -546,6 +564,9 @@ export async function playTransition(target: Target, opts: { skipDrop?: boolean 
   }
 
   busy = true;
+  // 兜底：慢网 / 素材卡住时，最多 6 秒就把页面强行恢复成可点状态，
+  // 绝不让蒙版或 is-transitioning（它会让卡片和页签失去点击）一直挂着。
+  const watchdog = window.setTimeout(() => resetVisualState(), 6000);
   try {
     // 正常过场：先开播人物动作，蒙版留到换页那一刻；排队过场循环点在 0，必须先合拢
     if (opts.skipDrop) await maskClose(true);
@@ -554,6 +575,7 @@ export async function playTransition(target: Target, opts: { skipDrop?: boolean 
     hardNav(target.route);
     return;
   } finally {
+    window.clearTimeout(watchdog);
     busy = false;
   }
 
@@ -683,21 +705,15 @@ function onClickCapture(e: MouseEvent) {
 
 window.addEventListener('click', onClickCapture, { capture: true });
 
-/* ---------- 常驻丢弃段 ---------- */
+/* ---------- 丢弃段：不再在首屏自动下载（慢网下 1.4MB 会把整页拖死），
+   改成「鼠标移到导航上 / 键盘聚焦到导航上」时再预热 ---------- */
 function primeDiscard() {
-  // 过场进行中不要给丢弃段换源：它此刻正给拾取段当底，换源会让目标页面的丢弃片段
-  // 第 0 帧（已经拿着新道具的结束帧）在拾取动画之前就露出来。
-  // 新页面的丢弃片段由过场收尾的 ensureVideo(discard, newDiscardSrc) 负责加载。
   if (busy) return;
   const { discard } = els();
   if (!discard) return;
   const id = document.body.dataset.path ?? 'destruction';
-  ensureVideo(discard, assetUrl(`/assets/paths/${id}/discard.mp4`), 4000).catch(() => undefined);
+  ensureVideo(discard, assetUrl(`/assets/paths/${id}/discard.mp4`), 6000).catch(() => undefined);
 }
-
-document.addEventListener('astro:page-load', primeDiscard);
-if (document.readyState === 'complete') primeDiscard();
-else window.addEventListener('load', primeDiscard, { once: true });
 
 /* ---------- 预热拾取段与立绘 ---------- */
 /**
@@ -712,6 +728,11 @@ function prefetchTarget(link: HTMLAnchorElement | null) {
   const t = resolveTarget(link);
   // 同页跳转走轻过场，不需要人物素材
   if (!t || t.samePath) return;
+  // 网速太慢（<2Mbps）就别预取视频了：下了也播不动，只会把导航请求挤到后面
+  const dl = (navigator as Navigator & { connection?: { downlink?: number } }).connection?.downlink ?? 10;
+  if (dl < 2) return;
+  // 鼠标真的指向导航了：顺手把「当前页的丢弃段」预热，点击时才能播动作
+  primeDiscard();
   const id = t.id;
   for (const url of [assetUrl(`/assets/paths/${id}/pickup.mp4`), assetUrl(`/assets/paths/${id}/char.webp`)]) {
     if (prefetched.has(url)) continue;

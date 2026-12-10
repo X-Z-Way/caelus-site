@@ -373,6 +373,11 @@ document.addEventListener('astro:page-load', () => {
 let prefetched = false;
 
 function prefetchOthers(currentId: string) {
+  // 网速慢（<3Mbps）或开了省流量：不预取别的页面的立绘。
+  // 4 张图约 900KB，慢网下会把当前页自己的素材挤到队列后面，看起来就是「一直转圈」。
+  const conn = (navigator as Navigator & { connection?: { downlink?: number; saveData?: boolean } }).connection;
+  if (conn?.saveData) return;
+  if (typeof conn?.downlink === 'number' && conn.downlink > 0 && conn.downlink < 3) return;
   const queue = PATHS.filter((p) => p.id !== currentId).map((p) => asset(charPath(p)));
 
   let active = 0;
